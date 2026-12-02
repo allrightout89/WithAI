@@ -1644,10 +1644,19 @@ function memberFoodMacroLabel(food){
 }
 function setMemberFoodMacro(macro){memberFoodMacro=macro;renderMemberFoodPicker()}
 function renderMemberFoodPicker(){
- const root=$('memberMealFoodPicker');if(!root)return;const q=($('memberMealSearch')?.value||'').trim().toLocaleLowerCase();
- const foods=DIET_FOODS.filter(f=>memberFoodMacroLabel(f)===memberFoodMacro&&(!q||f.name.toLocaleLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ const root=$('memberMealFoodPicker');if(!root)return;
+ const raw=($('memberMealSearch')?.value||'').trim(),q=raw.toLocaleLowerCase().replace(/\\s+/g,'');
  const tabs=[['carbs','탄수화물'],['protein','단백질'],['fat','지방'],['fruits','과일'],['vegetables','채소']];
- root.innerHTML='<div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+tabs.map(([key,label])=>'<button type="button" class="btn '+(memberFoodMacro===key?'primary':'')+'" onclick="setMemberFoodMacro(\''+key+'\')">'+label+'</button>').join('')+'</div><div class="tiny" style="margin-bottom:8px">'+({carbs:'밥·빵·면·감자 등 탄수화물 식품',protein:'고기·생선·달걀·콩류 등 단백질 식품',fat:'견과류·기름 등 지방 식품',fruits:'한국인이 자주 먹는 제철·일반 과일',vegetables:'아스파라거스·브로콜리·잎채소·버섯·김치·깍두기 등 채소류'}[memberFoodMacro])+' · 영양소 함량은 100g 기준</div>'+foods.map(f=>`<label class="member-food-option"><input type="checkbox" ${selectedMemberFoods.has(f.name)?'checked':''} onchange="toggleMemberFood(${JSON.stringify(f.name).replace(/"/g,'&quot;')},this.checked)"><span>${safeText(f.name)}</span></label>`).join('')||'<span class="tiny">이 분류에 해당하는 음식이 없습니다.</span>';
+ const categoryLabel={carbs:'탄수화물',protein:'단백질',fat:'지방',fruits:'과일',vegetables:'채소'};
+ const matches=q?DIET_FOODS.filter(f=>String(f.name||'').toLocaleLowerCase().replace(/\\s+/g,'').includes(q)).sort((a,b)=>{
+  const an=a.name.toLocaleLowerCase().replace(/\\s+/g,''),bn=b.name.toLocaleLowerCase().replace(/\\s+/g,'');
+  return Number(!an.startsWith(q))-Number(!bn.startsWith(q))||a.name.localeCompare(b.name,'ko');
+ }).slice(0,30):[];
+ const foods=q?matches:DIET_FOODS.filter(f=>memberFoodMacroLabel(f)===memberFoodMacro).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ const intro=q?'검색 결과 · 음식 이름 앞글자 몇 글자만 입력해도 모든 분류에서 관련 음식이 표시됩니다.':({carbs:'밥·빵·면·감자 등 탄수화물 식품',protein:'고기·생선·달걀·콩류 등 단백질 식품',fat:'견과류·기름 등 지방 식품',fruits:'한국인이 자주 먹는 제철·일반 과일',vegetables:'아스파라거스·브로콜리·잎채소·버섯·김치·깍두기 등 채소류'}[memberFoodMacro]+' · 영양소 함량은 100g 기준');
+ const picker=q?'<div class="tiny" style="margin:8px 0">'+intro+'</div>'+foods.map(f=>{const macro=memberFoodMacroLabel(f),safeName=JSON.stringify(f.name).replace(/"/g,'&quot;');return '<button type="button" class="member-food-option" style="width:100%;text-align:left;cursor:pointer" onclick="toggleMemberFood('+safeName+','+(!selectedMemberFoods.has(f.name))+')"><span style="display:flex;justify-content:space-between;gap:10px"><span>'+safeText(f.name)+'</span><small>'+categoryLabel[macro]+'</small></span><small>'+(selectedMemberFoods.has(f.name)?'선택됨 · 다시 누르면 해제':'눌러서 음식 추가')+'</small></button>';}).join('')||'<span class="tiny">일치하는 음식이 없습니다. 다른 검색어를 입력해 주세요.</span>':
+ '<div class="tiny" style="margin-bottom:8px">'+intro+'</div>'+foods.map(f=>'<label class="member-food-option"><input type="checkbox" '+(selectedMemberFoods.has(f.name)?'checked':'')+' onchange="toggleMemberFood('+JSON.stringify(f.name).replace(/"/g,'&quot;')+',this.checked)"><span>'+safeText(f.name)+'</span></label>').join('')||'<span class="tiny">이 분류에 해당하는 음식이 없습니다.</span>';
+ root.innerHTML=(q?'':'<div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+tabs.map(([key,label])=>'<button type="button" class="btn '+(memberFoodMacro===key?'primary':'')+'" onclick="setMemberFoodMacro(\\''+key+'\\')">'+label+'</button>').join('')+'</div>')+picker;
 }
 function toggleMemberFood(name,checked){if(checked){if(!selectedMemberFoods.has(name))selectedMemberFoods.set(name,100);}else selectedMemberFoods.delete(name);renderMemberFoodPicker();renderMemberMealSelected();previewMemberMeal();}
 function updateMemberFoodGrams(name,value){const grams=Number(value);if(Number.isFinite(grams)&&grams>=1&&grams<=3000)selectedMemberFoods.set(name,grams);previewMemberMeal();}
