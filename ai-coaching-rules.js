@@ -31,8 +31,9 @@ function makeDiet(d){
  const tdee=Math.round(bmr*activity),bmi=+d.weight/Math.pow(+d.height/100,2);
  const weeklyRate=+d.weight*.0075,deficit=Math.min(500,Math.max(250,tdee*.15));
  let target=Math.round(Math.max(bmr*.9,tdee-deficit));
- const protein=Math.round(+d.weight*1.6),fat=Math.round(Math.max(+d.weight*.6,target*.22/9)),carbs=Math.max(0,Math.round((target-protein*4-fat*9)/4));
- const threeMonth=+(+d.weight*.075*13).toFixed(1);
+ const referenceWeight=bmi>30?(22*Math.pow(+d.height/100,2))+.25*(+d.weight-22*Math.pow(+d.height/100,2)):+d.weight;
+ const protein=Math.round(referenceWeight*1.6),fat=Math.round(Math.max(referenceWeight*.6,target*.22/9)),carbs=Math.max(0,Math.round((target-protein*4-fat*9)/4));
+ const threeMonth=+(+d.weight*.0075*13).toFixed(1);
  return {bmr,activity,tdee,target,protein,fat,carbs,bmi:round(bmi,1),weeklyRate:round(weeklyRate,2),threeMonth,note:'초기 감량 기준은 TDEE 대비 약 250~500kcal 적자(대략 10~15%)입니다. 체중의 주당 약 0.5~0.75% 감량을 우선 목표로 삼고, 2~3주 평균 추세와 컨디션으로 조정합니다. BMR은 섭취 하한선이 아니며 임상적 상황에서는 별도 판단이 필요합니다.'};
 }
 function build(){
