@@ -56,6 +56,12 @@ function build(){
  if(!d.sex||!d.age||!d.height||!d.weight){alert('성별·나이·키·현재 체중을 입력하거나 회원을 선택해 주세요.');return;} if(d.goal==='pain'&&!d.condition){alert('통증·질환 관리는 해당 증상 분류를 선택해 주세요.');return;}
  const diet=makeDiet(d),goal=goals[d.goal]||goals.posture,cond=disease[d.condition],m=(window.withAiGetDB?.().members||[]).find(x=>String(x.id)===member.value),dietLogs=(window.withAiGetDB?.().meals||[]).filter(x=>String(x.memberId)===String(member.value)).slice(-100);
  const mealSummary=dietLogs.length?{days:[...new Set(dietLogs.map(x=>x.date))].length,items:dietLogs.length,kcal:round(dietLogs.reduce((s,x)=>s+(+x.kcal||0),0)/Math.max(1,new Set(dietLogs.map(x=>x.date)).size)),protein:round(dietLogs.reduce((s,x)=>s+(+x.protein||0),0)/Math.max(1,new Set(dietLogs.map(x=>x.date)).size))}:null;
+ const mealFeedback=mealSummary&&diet.target?[
+   mealSummary.days<4?'식단 기록이 4일 미만이므로 평소 섭취량을 대표한다고 보기 어렵습니다. 기록을 더 모은 뒤 판단하세요.':null,
+   mealSummary.kcal>diet.target*1.1?'기록일 평균 열량이 초기 목표보다 10% 이상 높습니다. 음료·간식·조리유·외식 양을 우선 확인하세요.':null,
+   mealSummary.protein<diet.protein*.8?'기록일 평균 단백질이 목표의 80% 미만입니다. 매 끼니 달걀·생선·살코기·두부·유제품 등 단백질 식품을 나누어 배치하세요.':null,
+   mealSummary.kcal<=diet.target*1.1&&mealSummary.protein>=diet.protein*.8?'기록된 범위에서는 열량과 단백질이 초기 목표에 대체로 근접합니다. 채소·과일·수분과 식사 지속 가능성을 확인하세요.':null
+ ].filter(Boolean):['분석할 식단 기록이 부족하거나 활동지수 입력이 완료되지 않았습니다. 식사 시간·음료·간식·외식·양을 상담하고 4일 이상 기록을 확보하세요.'];
  const safety=d.red?'<div class="rc-warning"><b>운동 진행 전 의료진 평가가 우선입니다.</b><p>'+esc(d.red)+'</p><p>운동 계획은 보류하고 증상에 따라 즉시 또는 신속한 의료 평가를 권고하세요.</p></div>':'';
  let dietHtml=diet.target?'<div class="rc-grid"><div class="rc-card"><b>기초대사량(BMR)</b><h2>'+diet.bmr.toLocaleString()+' kcal</h2><p class="rc-small">Mifflin-St Jeor 추정식 · 신체정보 자동 계산</p></div><div class="rc-card"><b>활동지수 / 총소모열량</b><h2>'+diet.activity+' / '+diet.tdee.toLocaleString()+' kcal</h2><p class="rc-small">트레이너 상담 판단에 따라 선택</p></div><div class="rc-card"><b>초기 섭취 목표</b><h2>'+diet.target.toLocaleString()+' kcal/일</h2><p class="rc-small">유지 추정치에서 약 250~500kcal 적자</p></div><div class="rc-card"><b>하루 영양소 목표(초기 참고)</b><h2>단백질 '+diet.protein+'g</h2><p>탄수화물 '+diet.carbs+'g · 지방 '+diet.fat+'g</p></div></div><p>BMI '+diet.bmi+' · 0.5~0.75% 체중/주 감량 참고치 약 '+diet.weeklyRate+'kg/주. 3개월 예측은 단순 산술 '+diet.threeMonth+'kg 수준이며 보장 목표가 아닙니다.</p><p class="rc-small">'+esc(diet.note)+'</p>': '<p>'+esc(diet.note)+'</p>';
  const evals=cond?cond.tests:(d.goal==='senior'?disease.senior.tests:['최근 4주 체중·허리둘레와 주간 평균 변화','주요 운동 패턴(스쿼트·힙힌지·밀기·당기기)과 수행 기록','가동범위·균형·일상 기능 및 통증 여부','회복 상태·수면·일상 활동량 확인']);
@@ -68,7 +74,7 @@ function build(){
  '<h3>2. 권장 평가 방법</h3><ol>'+evals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p><b>현재 검사 결과:</b> '+esc(d.findings||'아직 입력되지 않았습니다. 제시된 검사 중 필요한 항목을 선택해 양성·음성 및 수치를 기록하세요.')+'</p>'+
  '<h3>3. 운동 및 스트레칭 해결 방향</h3><div class="rc-grid"><div class="rc-card"><b>운동 제안</b><ul>'+exercises.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="rc-card"><b>스트레칭·가동성</b><ul>'+stretches.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div><p><b>주의·조절:</b> '+esc(caution)+'</p>'+
  '<h3>4. 웨이트 트레이닝 운영</h3><p>'+esc(program)+'</p><p>'+esc(goal.dosage)+'</p><p>각 운동은 준비 세트 후 작업 세트를 기록하고, 세트별 중량·횟수·RPE/RIR 및 통증 반응을 남깁니다. 증상·회복이 불안정하면 부하보다 동작 품질과 기능 회복을 우선합니다.</p>'+
- '<h3>5. 식습관 계산 및 조정</h3>'+dietHtml+'<p>식단 기록 분석은 실제 기록된 날짜와 음식만 사용합니다. 기록이 부족하면 문제점을 단정하지 않습니다. 체중감량은 단백질을 매 끼니 나누어 섭취하고, 채소·과일·수분을 확보하며, 음료·간식·외식 빈도와 양을 우선 점검합니다.</p>'+
+ '<h3>5. 식습관 계산 및 조정</h3>'+dietHtml+'<ul>'+mealFeedback.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p>식단 기록 분석은 실제 기록된 날짜와 음식만 사용합니다. 기록이 부족하면 문제점을 단정하지 않습니다. 체중감량은 단백질을 매 끼니 나누어 섭취하고, 채소·과일·수분을 확보하며, 음료·간식·외식 빈도와 양을 우선 점검합니다.</p>'+
  '<h3>6. 다음 2~3주 추적 지표</h3><ul><li>주간 평균 체중과 허리둘레(동일 조건)</li><li>식단 기록 일수와 평균 섭취 열량·단백질</li><li>주간 웨이트 출석률, 주요 운동의 중량·반복·RIR</li><li>통증 회원은 통증 강도·기능 과제·다음 날 반응</li><li>시니어는 의자 일어서기·보행·균형 수행 변화</li></ul>'+
  '<p class="rc-small">본 자료는 트레이너의 운동 지도 및 상담을 돕는 참고 기준이며 의학적 진단·치료 지시가 아닙니다. 특정 질환의 진단명만으로 운동을 결정하지 말고 의료진 진단·주의사항과 실제 증상 반응을 확인하세요. 배뇨·배변 조절의 새 변화, 회음부 감각 저하, 진행성 근력 저하, 심한 외상, 흉통·호흡곤란·실신 등은 운동을 중단하고 신속한 의료 평가가 필요합니다. 감량 목표와 열량은 임신·수유, 섭식장애, 만성질환, 약물 복용, 미성년자 등에는 자동 적용하지 않습니다.</p>';
  $('rcResult').classList.remove('hidden');$('rcPrint').onclick=()=>window.print();
