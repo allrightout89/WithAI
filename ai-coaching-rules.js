@@ -20,7 +20,9 @@ const goals={
  strength:{title:'근력 향상',plan:['주 3~4회 상·하체 또는 전신 분할로 주요 복합동작 우선','스쿼트·힙힌지·수평/수직 밀기·당기기의 표준화된 수행 기록','고강도 세트 사이 2~3분 이상 휴식, 보조운동은 60~120초'],dosage:'주요 동작 3~5세트 × 3~6회, RPE 7~8; 보조운동 2~3세트 × 6~12회. 실패 반복보다 기술과 점진적 부하를 우선'},
  hypertrophy:{title:'근비대 증가',plan:['주 3~4회 상·하체 또는 전신 분할; 근육군별 주 2회 내외 자극','가슴·등·어깨·팔·대퇴사두·햄스트링·둔근·종아리의 주간 세트 수 기록','근육군별 주 8~12 유효세트에서 시작하고 회복·수행 정체에 따라 조정'],dosage:'대부분 2~4세트 × 6~15회, RIR 1~3. 동일 근육군의 주간 볼륨을 한 번에 크게 늘리지 않고 2~3주 추세로 조정'},
  conditioning:{title:'체력 향상',plan:['주 3회 전신 저항운동과 저·중강도 유산소를 병행','말하기 테스트로 유산소 강도를 조절하고 점진적으로 시간 증가','수면·피로·회복과 일상 활동량을 함께 기록'],dosage:'저항운동 2~3세트 × 8~15회, RPE 5~7; 유산소는 대화 가능한 강도로 15~30분부터 점진 증가'},
- posture:{title:'자세·움직임 개선',plan:['정적 자세만으로 이상을 진단하지 않고 기능 과제에서 제한을 확인','제한된 관절의 가동성, 필요한 부위의 안정성, 전신 근력 순서로 연결','운동 전후 동일 과제를 재검사해 기능 변화 확인'],dosage:'교정 드릴 1~2세트 × 6~10회 또는 20~30초; 동작 품질이 유지되면 범위·부하·복잡도 중 하나씩 증가'}
+ posture:{title:'자세·움직임 개선',plan:['정적 자세만으로 이상을 진단하지 않고 기능 과제에서 제한을 확인','제한된 관절의 가동성, 필요한 부위의 안정성, 전신 근력 순서로 연결','운동 전후 동일 과제를 재검사해 기능 변화 확인'],dosage:'교정 드릴 1~2세트 × 6~10회 또는 20~30초; 동작 품질이 유지되면 범위·부하·복잡도 중 하나씩 증가'},
+ senior:{title:'시니어 기능·근력 향상',plan:['주 2~3회 비연속일의 전신 저항운동과 기능 훈련','의자 일어서기·스텝업·당기기·밀기·종아리 근력과 균형을 통합','낙상 위험과 회복을 확인하고 지지물을 활용해 점진적으로 진행'],dosage:'초기 1~2세트 × 8~12회, RPE 4~6. 충분한 휴식과 지지 환경을 확보하고 수행 품질이 유지될 때 반복 수부터 증가'},
+ pain:{title:'통증·질환 관리',plan:['증상과 위험 신호를 먼저 확인하고 필요한 경우 의료진 평가를 우선','통증이 낮은 범위에서 관절 가동성·호흡·기능 동작을 유지','등척성 또는 짧은 가동범위 저항운동부터 반응을 보며 점진 진행'],dosage:'통증이 뚜렷하게 증가하지 않는 범위에서 1~2세트 × 8~12회 또는 10~20초 등척성부터 시작. 증상 악화가 지속되면 중단하고 의료진 평가 권고'}
 };
 function bmrCalc(sex,age,height,weight){if(!sex||!age||!height||!weight)return null;return Math.round(10*weight+6.25*height-5*age+(sex==='male'?5:-161));}
 function makeDiet(d){
@@ -50,7 +52,7 @@ function build(){
  member.onchange=()=>{const m=(window.withAiGetDB?.().members||[]).find(x=>String(x.id)===member.value);if(!m)return;$('rcSex').value=m.sex||'';$('rcAge').value=m.age||'';$('rcHeight').value=m.height||'';$('rcWeight').value=m.weight||'';$('rcActivity').value=m.activityFactorReviewed&&m.activityFactor?String(m.activityFactor):'';};
  $('rcGenerate').onclick=()=>{
  const d={goal:$('rcGoal').value,sex:$('rcSex').value,age:$('rcAge').value,height:$('rcHeight').value,weight:$('rcWeight').value,activity:$('rcActivity').value,days:$('rcDays').value,condition:$('rcCondition').value,pain:$('rcPain').value,symptoms:$('rcSymptoms').value,findings:$('rcFindings').value,red:$('rcRed').value,trend:$('rcTrend').value,diet:$('rcDiet').value,training:$('rcTraining').value};
- if(!d.sex||!d.age||!d.height||!d.weight){alert('성별·나이·키·현재 체중을 입력하거나 회원을 선택해 주세요.');return;}
+ if(!d.sex||!d.age||!d.height||!d.weight){alert('성별·나이·키·현재 체중을 입력하거나 회원을 선택해 주세요.');return;} if(d.goal==='pain'&&!d.condition){alert('통증·질환 관리는 해당 증상 분류를 선택해 주세요.');return;}
  const diet=makeDiet(d),goal=goals[d.goal]||goals.posture,cond=disease[d.condition],m=(window.withAiGetDB?.().members||[]).find(x=>String(x.id)===member.value),dietLogs=(window.withAiGetDB?.().meals||[]).filter(x=>String(x.memberId)===String(member.value)).slice(-100);
  const mealSummary=dietLogs.length?{days:[...new Set(dietLogs.map(x=>x.date))].length,items:dietLogs.length,kcal:round(dietLogs.reduce((s,x)=>s+(+x.kcal||0),0)/Math.max(1,new Set(dietLogs.map(x=>x.date)).size)),protein:round(dietLogs.reduce((s,x)=>s+(+x.protein||0),0)/Math.max(1,new Set(dietLogs.map(x=>x.date)).size))}:null;
  const safety=d.red?'<div class="rc-warning"><b>운동 진행 전 의료진 평가가 우선입니다.</b><p>'+esc(d.red)+'</p><p>운동 계획은 보류하고 증상에 따라 즉시 또는 신속한 의료 평가를 권고하세요.</p></div>':'';
