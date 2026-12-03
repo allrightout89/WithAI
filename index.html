@@ -2083,10 +2083,10 @@ function withAiRenderMonth(hostId,labelId,month,events,selected,onSelect){
  host.innerHTML=out;
 }
 function withAiStaffEventRows(rows,memberNames){
- return (rows||[]).map(a=>{const d=new Date(a.starts_at);return {id:a.id,date:withAiDateKey(d),time:d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),type:a.event_type||'lesson',title:a.title||'일정',shortTitle:(memberNames[a.app_member_id]||'회원')+' '+(a.event_type==='consultation'?'상담':a.event_type==='personal'?'개인운동':'PT'),memberName:memberNames[a.app_member_id]||'회원',duration:a.duration_minutes||50,status:a.status,note:a.note||'',trainerName:a.trainer_name||''}});
+ return (rows||[]).map(a=>{const d=new Date(a.starts_at);return {id:a.id,memberId:String(a.app_member_id),date:withAiDateKey(d),time:d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),type:a.event_type||'lesson',title:a.title||'일정',shortTitle:(memberNames[a.app_member_id]||'회원')+' '+(a.event_type==='consultation'?'상담':a.event_type==='personal'?'개인운동':'PT'),memberName:memberNames[a.app_member_id]||'회원',duration:a.duration_minutes||50,status:a.status,note:a.note||'',trainerName:a.trainer_name||''}});
 }
 function withAiStaffPersonalRows(rows,memberNames){
- return (rows||[]).map(p=>({id:p.id,date:p.scheduled_date||'',time:p.scheduled_time||'',type:'personal',title:p.title||'개인운동 처방',shortTitle:(memberNames[p.app_member_id]||'회원')+' 개인운동',memberName:memberNames[p.app_member_id]||'회원',duration:null,status:p.status||'scheduled',note:p.coach_note||'',focus:p.focus||'',exercises:p.exercises||[],trainerName:p.trainer_name||''})).filter(p=>p.date);
+ return (rows||[]).map(p=>({id:p.id,memberId:String(p.app_member_id),date:p.scheduled_date||'',time:p.scheduled_time||'',type:'personal',title:p.title||'개인운동 처방',shortTitle:(memberNames[p.app_member_id]||'회원')+' 개인운동',memberName:memberNames[p.app_member_id]||'회원',duration:null,status:p.status||'scheduled',note:p.coach_note||'',focus:p.focus||'',exercises:p.exercises||[],trainerName:p.trainer_name||''})).filter(p=>p.date);
 }
 async function loadStaffCalendar(){
  const isAdmin=currentProfile?.role==='admin';
@@ -2110,7 +2110,7 @@ async function loadStaffCalendar(){
  if(isAdmin){staffCalendarRows=rows;withAiRenderMonth(hostId,labelId,staffCalendarMonth,rows,staffCalendarSelected,'selectStaffCalendarDate');}
  else {
   const assignedIds=new Set((assignmentsRes.data||[]).filter(x=>x.trainer_user_id===currentUser.id).map(x=>String(x.app_member_id)));
-  trainerCalendarRows=rows.filter(x=>assignedIds.has(String((appointmentsRes.data||[]).find(a=>a.id===x.id)?.app_member_id||(workoutsRes.data||[]).find(p=>p.id===x.id)?.app_member_id)));
+  trainerCalendarRows=rows.filter(x=>assignedIds.has(x.memberId));
   withAiRenderMonth(hostId,labelId,trainerCalendarMonth,trainerCalendarRows,trainerCalendarSelected,'selectTrainerCalendarDate');
  }
  const visibleRows=isAdmin?staffCalendarRows:trainerCalendarRows;
