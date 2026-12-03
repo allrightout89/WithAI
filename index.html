@@ -2069,20 +2069,23 @@ let staffCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1
 let trainerCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let adminMemberActivityRows=[],adminMemberActivityData=null;
 function withAiRecordDate(row){
+ const r=row?.entry||row;
  const keys=['date','session_date','meal_date','logged_on','record_date','measured_on','workout_date','training_date','entry_date','created_at','recorded_at','updated_at'];
- for(const k of keys){const v=row?.[k];if(v){const d=String(v).slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;}}
+ for(const k of keys){const v=r?.[k]||row?.[k];if(v){const d=String(v).slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;}}
  return '';
 }
 function withAiRecordMemberId(row){return String(row?.member_id??row?.app_member_id??row?.memberId??'');}
 function withAiRecordTitle(row,type){
- if(type==='meal')return row.food||row.food_name||row.name||row.menu||row.meal_type||row.meal||'식단 기록';
- if(type==='workout')return row.exercise_name||row.exercise||row.title||row.name||row.workout_name||row.session_type||'운동 기록';
+ const r=row?.entry||row;
+ if(type==='meal')return r.food||r.food_name||r.name||r.menu||r.meal_type||r.meal||'식단 기록';
+ if(type==='workout')return r.exercise_name||r.exercise||r.title||r.name||r.workout_name||r.session_type||'운동 기록';
  return '신체 측정 기록';
 }
 function withAiRecordSummary(row,type){
- const parts=[];
- for(const k of ['meal','meal_type','grams','amount','kcal','calories','weight','weight_kg','body_fat','body_fat_percent','muscle_kg','sets','reps','note','memo'])if(row?.[k]!==undefined&&row[k]!==null&&row[k]!=='')parts.push(k+': '+String(row[k]));
- return parts.slice(0,6).join(' · ');
+ const r=row?.entry||row,parts=[];
+ for(const k of ['meal','meal_type','grams','amount','kcal','calories','weight','weight_kg','body_fat','body_fat_percent','muscle_kg','sets','reps','note','memo'])if(r?.[k]!==undefined&&r[k]!==null&&r[k]!=='')parts.push(k+': '+String(r[k]));
+ if(Array.isArray(r?.setDetails))parts.push('세트: '+r.setDetails.map((x,i)=>(i+1)+'세트 '+(x.weight||'-')+'kg × '+(x.reps||'-')+'회').join(' / '));
+ return parts.slice(0,7).join(' · ');
 }
 async function loadAdminAllMemberActivity(){
  const host=$('adminMemberActivitySummary');if(!host||currentProfile?.role!=='admin')return;
@@ -2092,7 +2095,7 @@ async function loadAdminAllMemberActivity(){
   if(!data?.ok)throw new Error(data?.message||'전체 회원 기록을 조회하지 못했습니다.');
   adminMemberActivityData=data;
   const members=data.members||[],names=Object.fromEntries(members.map(m=>[String(m.id),m.name||m.display_name||'회원']));
-  const sets=[['meal','식단',data.meals||[]],['workout','운동',data.training_sessions||[]],['measurement','신체 측정',data.weight_logs||[]]];
+  const sets=[['meal','식단',data.meals||[]],['workout','회원 운동',data.member_exercises||[]],['workout','PT 레슨 기록',data.training_sessions||[]],['measurement','신체 측정',data.weight_logs||[]],['measurement','회원 직접 측정',data.app_measurements||[]]];
   adminMemberActivityRows=sets.flatMap(([type,label,records])=>records.map((r,i)=>{
    const memberId=withAiRecordMemberId(r),date=withAiRecordDate(r);
    return {id:'member-'+type+'-'+i,memberId,date,time:'',type,title:withAiRecordTitle(r,type),shortTitle:(names[memberId]||'회원')+' '+label,memberName:names[memberId]||'회원',duration:null,status:'completed',note:withAiRecordSummary(r,type),raw:r};
