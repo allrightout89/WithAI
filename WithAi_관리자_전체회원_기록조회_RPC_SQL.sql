@@ -14,6 +14,8 @@ declare
   v_meals jsonb;
   v_training jsonb;
   v_weights jsonb;
+  v_member_exercises jsonb;
+  v_app_measurements jsonb;
 begin
   if auth.uid() is null or public.current_app_role() <> 'admin' then
     return jsonb_build_object('ok', false, 'message', '관리자만 전체 회원 기록을 조회할 수 있습니다.');
@@ -38,12 +40,25 @@ begin
   from public.weight_logs x
   where x.member_id::text in (select value->>'id' from jsonb_array_elements(v_members));
 
+  -- 회원 포털에서 별도 저장하는 세트별 운동 기록과 신체 측정도 포함합니다.
+  select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb)
+    into v_member_exercises
+  from public.withai_member_exercise_entries x
+  where x.app_member_id in (select value->>'id' from jsonb_array_elements(v_members));
+
+  select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb)
+    into v_app_measurements
+  from public.withai_app_body_measurements x
+  where x.app_member_id in (select value->>'id' from jsonb_array_elements(v_members));
+
   return jsonb_build_object(
     'ok', true,
     'members', v_members,
     'meals', v_meals,
     'training_sessions', v_training,
-    'weight_logs', v_weights
+    'weight_logs', v_weights,
+    'member_exercises', v_member_exercises,
+    'app_measurements', v_app_measurements
   );
 end;
 $$;
