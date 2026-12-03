@@ -2088,25 +2088,30 @@ function withAiStaffEventRows(rows,memberNames){
 function withAiStaffPersonalRows(rows,memberNames){
  return (rows||[]).map(p=>({id:p.id,memberId:String(p.app_member_id),date:p.scheduled_date||'',time:p.scheduled_time||'',type:'personal',title:p.title||'개인운동 처방',shortTitle:(memberNames[p.app_member_id]||'회원')+' 개인운동',memberName:memberNames[p.app_member_id]||'회원',duration:null,status:p.status||'scheduled',note:p.coach_note||'',focus:p.focus||'',exercises:p.exercises||[],trainerName:p.trainer_name||''})).filter(p=>p.date);
 }
+function withAiStaffSessionRows(rows,memberNames){
+ return (rows||[]).map(x=>({id:'session-'+x.id,memberId:String(x.app_member_id),date:x.session_date||'',time:'',type:'lesson',title:'레슨 기록 · '+(x.training_part||'PT'),shortTitle:(memberNames[x.app_member_id]||'회원')+' 레슨 완료',memberName:memberNames[x.app_member_id]||'회원',duration:null,status:'completed',note:x.coaching_note||x.goal||'',focus:x.training_part||'',exercises:[],trainerName:''})).filter(x=>x.date);
+}
 async function loadStaffCalendar(){
  const isAdmin=currentProfile?.role==='admin';
  const hostId=isAdmin?'staffCalendarGrid':'trainerCalendarGrid';
  const detailId=isAdmin?'staffCalendarDetails':'trainerCalendarDetails';
  const labelId=isAdmin?'staffCalendarMonth':'trainerCalendarMonth';
  if(!$(hostId)||!supabaseClient||!currentUser)return;
- const [appointmentsRes,workoutsRes,assignmentsRes]=await Promise.all([
+ const [appointmentsRes,workoutsRes,sessionsRes,assignmentsRes]=await Promise.all([
   supabaseClient.from('withai_app_appointments').select('id,app_member_id,event_type,title,starts_at,duration_minutes,status,note,trainer_user_id').in('event_type',['lesson','consultation','personal']).order('starts_at'),
   supabaseClient.from('withai_app_personal_workouts').select('id,app_member_id,scheduled_date,scheduled_time,title,focus,exercises,coach_note,status,trainer_user_id').order('scheduled_date'),
+  supabaseClient.from('withai_app_training_sessions').select('id,app_member_id,session_date,session_number,training_part,goal,coaching_note,trainer_user_id').is('deleted_at',null).order('session_date'),
   supabaseClient.from('withai_app_member_assignments').select('app_member_id,member_name,trainer_user_id')
  ]);
- const firstError=appointmentsRes.error||workoutsRes.error||assignmentsRes.error;
+ const firstError=appointmentsRes.error||workoutsRes.error||sessionsRes.error||assignmentsRes.error;
  if(firstError){$(hostId).innerHTML='<div class="empty">전체 일정을 불러오지 못했습니다: '+safeText(firstError.message)+' · 캘린더 테이블의 관리자 조회 권한을 확인해 주세요.</div>';return;}
  const names={};
  if(isAdmin)(window.withAiGetDB()?.members||[]).forEach(m=>names[String(m.id)]=m.name);
  (assignmentsRes.data||[]).forEach(m=>{if(!names[String(m.app_member_id)]&&m.member_name)names[String(m.app_member_id)]=m.member_name;});
  const appointmentRows=withAiStaffEventRows(appointmentsRes.data,names);
  const workoutRows=withAiStaffPersonalRows(workoutsRes.data,names);
- const rows=[...appointmentRows,...workoutRows].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const sessionRows=withAiStaffSessionRows(sessionsRes.data,names);
+ const rows=[...appointmentRows,...workoutRows,...sessionRows].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  if(isAdmin){staffCalendarRows=rows;withAiRenderMonth(hostId,labelId,staffCalendarMonth,rows,staffCalendarSelected,'selectStaffCalendarDate');}
  else {
   const assignedIds=new Set((assignmentsRes.data||[]).filter(x=>x.trainer_user_id===currentUser.id).map(x=>String(x.app_member_id)));
