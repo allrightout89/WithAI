@@ -73,21 +73,45 @@ begin
   ) e
   where e->>'memberId' = p_app_member_id;
 
-  select coalesce(jsonb_agg(e order by e->>'date' desc), '[]'::jsonb)
+  select coalesce(jsonb_agg(x order by x->>'date' desc), '[]'::jsonb)
     into v_exercises
-  from jsonb_array_elements(
-    case when jsonb_typeof(v_data->'memberExercises') = 'array'
-      then v_data->'memberExercises' else '[]'::jsonb end
-  ) e
-  where e->>'memberId' = p_app_member_id;
+  from (
+    select e as x
+    from jsonb_array_elements(
+      case when jsonb_typeof(v_data->'memberExercises') = 'array'
+        then v_data->'memberExercises' else '[]'::jsonb end
+    ) e
+    where e->>'memberId' = p_app_member_id
+    union all
+    select jsonb_build_object('id', e.id, 'memberId', e.app_member_id, '_cloudEntry', true)
+           || coalesce(e.entry, '{}'::jsonb) as x
+    from public.withai_member_exercise_entries e
+    where e.app_member_id = p_app_member_id
+  ) exercise_rows;
 
-  select coalesce(jsonb_agg(e order by e->>'date' desc), '[]'::jsonb)
+  select coalesce(jsonb_agg(x order by x->>'date' desc), '[]'::jsonb)
     into v_measurements
-  from jsonb_array_elements(
-    case when jsonb_typeof(v_data->'measurements') = 'array'
-      then v_data->'measurements' else '[]'::jsonb end
-  ) e
-  where e->>'memberId' = p_app_member_id;
+  from (
+    select e as x
+    from jsonb_array_elements(
+      case when jsonb_typeof(v_data->'measurements') = 'array'
+        then v_data->'measurements' else '[]'::jsonb end
+    ) e
+    where e->>'memberId' = p_app_member_id
+    union all
+    select jsonb_build_object(
+      'id', m.id,
+      'memberId', m.app_member_id,
+      'date', m.measured_on,
+      'weight', m.weight_kg,
+      'bodyFat', m.body_fat_percent,
+      'muscle', m.muscle_kg,
+      'waist', m.waist_cm,
+      '_cloudEntry', true
+    ) as x
+    from public.withai_app_body_measurements m
+    where m.app_member_id = p_app_member_id
+  ) measurement_rows;
 
   select coalesce(jsonb_agg(e order by e->>'date' desc), '[]'::jsonb)
     into v_sessions
