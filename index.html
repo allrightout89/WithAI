@@ -546,7 +546,7 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 <button data-page="library">▣ 운동 라이브러리</button>
 <button data-page="report">▧ 회원 리포트</button>
 <button data-page="diet">🥗 식단 관리</button>
-<button data-page="calendar">▦ PT 일정 / 예약</button>
+<button data-page="calendar">▦ 전체 회원 캘린더</button>
 <button data-page="membership">▣ 회원권 / 잔여 횟수</button>
 <button data-page="progress">↗ 체중·체성분 변화</button>
 <button data-page="alerts">◷ 자동 알림 / 재등록</button>
@@ -556,7 +556,7 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 </nav></aside>
 <main>
 <section id="dashboard" class="admin-dashboard">
-<div class="dashboard-welcome"><div><span class="dashboard-eyebrow">CENTER OVERVIEW</span><h1>센터 운영을 한눈에 관리하세요.</h1><p>회원 관리부터 레슨 기록, 식단 피드백까지 WithAi에서 이어집니다.</p></div><div class="dashboard-actions"><button class="btn primary" onclick="go('session')">＋ 레슨 기록 작성</button><button class="btn" onclick="go('members')">회원 등록</button></div></div>
+<div class="dashboard-welcome"><div><span class="dashboard-eyebrow">CENTER OVERVIEW</span><h1>센터 운영을 한눈에 관리하세요.</h1><p>회원 관리부터 레슨 기록, 식단 피드백까지 WithAi에서 이어집니다.</p></div><div class="dashboard-actions"><button class="btn primary" onclick="go('calendar')">▦ 전체 회원 캘린더</button><button class="btn" onclick="go('session')">＋ 레슨 기록 작성</button><button class="btn" onclick="go('members')">회원 등록</button></div></div>
 <div class="sub dashboard-sub">클라우드에 저장된 회원과 레슨 기록을 관리합니다. 다른 PC·모바일의 변경 사항은 실시간 반영되며, 화면 재진입 시에도 최신 데이터를 확인합니다.</div>
 <div class="panel" id="cloudStatusPanel" style="margin-bottom:14px"><b>클라우드 연결 상태</b><p class="tiny" id="cloudStatus">로그인 확인 중...</p><div class="btnrow"><button class="btn primary" id="uploadLocalBtn" style="display:none">현재 브라우저 데이터를 클라우드에 최초 저장</button><button class="btn" id="refreshCloudBtn">클라우드 다시 불러오기</button><button class="btn" id="saveCloudNowBtn">지금 클라우드에 저장</button></div></div>
 <div class="panel hidden" id="approvalPanel" style="margin-bottom:14px"><h2>회원 가입 승인 관리</h2><p class="tiny">가입 후 승인 대기 중인 회원입니다. 승인 전에는 회원 기능과 데이터에 접근할 수 없습니다.</p><div id="pendingUsers" class="empty">승인 대기 목록을 불러오는 중...</div></div>
@@ -711,8 +711,8 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 <div class="field"><label>일정 종류</label><select id="calType"><option value="lesson">PT 레슨</option><option value="consultation">상담 일정</option><option value="personal">개인운동 방문</option></select></div><div class="field"><label>수업 날짜</label><input id="calDate" type="date"></div><div class="field"><label>시작 시간</label><input id="calTime" type="time" value="10:00"></div>
 <div class="field"><label>수업 시간(분)</label><input id="calDuration" type="number" min="15" step="15" value="50"></div><div class="field"><label>상태</label><select id="calStatus"><option>예약</option><option>완료</option><option>취소</option><option>노쇼</option></select></div>
 <div class="field full"><label>메모</label><input id="calMemo" placeholder="수업 내용 또는 전달 사항"></div></div><div class="btnrow"><button class="btn primary" onclick="saveAppointment()">일정 저장</button></div></div>
-<div class="panel"><div class="calendar-toolbar"><button class="btn" type="button" onclick="shiftStaffCalendar(-1)">이전 달</button><b id="staffCalendarMonth"></b><button class="btn" type="button" onclick="shiftStaffCalendar(1)">다음 달</button></div><div id="staffCalendarGrid" class="withai-calendar-grid"></div><div id="staffCalendarDetails" class="calendar-details"><div class="empty">날짜를 선택하면 해당 시간의 PT·상담 일정을 확인할 수 있습니다.</div></div></div>
-<div class="panel"><div class="panel-title"><h2>일정 목록</h2><div class="btnrow"><input id="calFilterDate" type="date"><button class="btn" onclick="renderCalendar()">날짜 조회</button><button class="btn" onclick="showAllAppointments()">전체 일정</button></div></div><div id="calendarList"></div></div></section>
+<div class="panel"><div class="calendar-toolbar"><button class="btn" type="button" onclick="shiftStaffCalendar(-1)">이전 달</button><b id="staffCalendarMonth"></b><button class="btn" type="button" onclick="shiftStaffCalendar(1)">다음 달</button></div><p class="tiny">관리자는 전체 회원의 PT·상담·트레이너 처방 개인운동 일정을 확인합니다. 날짜를 선택하면 회원과 담당 트레이너, 일정 내용을 볼 수 있습니다.</p><div id="staffCalendarGrid" class="withai-calendar-grid"></div><div id="staffCalendarDetails" class="calendar-details"><div class="empty">날짜를 선택하면 해당 시간의 PT·상담 일정을 확인할 수 있습니다.</div></div></div>
+<div class="panel"><h2>전체 회원 입력 기록</h2><p class="tiny">회원이 앱에서 직접 입력한 식단·운동·신체 측정 기록을 관리자 캘린더와 함께 확인합니다.</p><div id="adminMemberActivitySummary" class="empty">전체 회원 기록을 불러오는 중...</div></div><div class="panel"><div class="panel-title"><h2>일정 목록</h2><div class="btnrow"><input id="calFilterDate" type="date"><button class="btn" onclick="renderCalendar()">날짜 조회</button><button class="btn" onclick="showAllAppointments()">전체 일정</button></div></div><div id="calendarList"></div></div></section>
 <section id="membership" class="hidden"><h1>회원권 및 잔여 횟수 관리</h1><div class="sub">등록 회차, 사용 회차, 만료일, 재등록 시점을 관리합니다.</div><div class="panel"><div class="tiny">회원 등록·수정 화면에서 총 등록 회차, 잔여 회차, 시작일, 만료일, 결제 금액을 입력할 수 있습니다.</div><div id="membershipTable"></div></div></section>
 <section id="progress" class="hidden"><h1>체중·체성분·운동 변화</h1><div class="sub">측정값을 날짜별로 누적해 변화를 그래프와 기록으로 확인합니다.</div>
 <div class="panel"><h2>신체 측정 기록 추가</h2><div class="formgrid"><div class="field"><label>회원</label><select id="measureMember"></select></div><div class="field"><label>측정 날짜</label><input id="measureDate" type="date"></div>
@@ -777,7 +777,7 @@ function renderAnalytics(){var payments=db.payments||[],ym=localDateString(new D
 function deletePayment(id){if(!confirm('결제 내역을 삭제할까요?'))return;db.payments=(db.payments||[]).filter(function(p){return p.id!==id});persist();renderAnalytics()}
 function initNewPages(){var today=localDateString(new Date());['calDate','calFilterDate','measureDate','payDate'].forEach(function(id){if($(id)&&!$(id).value)$(id).value=today});['calMember','measureMember','progressMember','payMember'].forEach(fillSelectFor);renderCalendar();renderMembership();renderProgress();renderAlerts();renderAnalytics()}
 
-function go(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='members')renderMembers();if(p==='session')fillMemberSelect('sMember');if(p==='history'){fillMemberSelect('hMember');renderHistory()}if(p==='library'){renderLibrary();renderMemberExerciseGuideAdmin();}if(p==='diet'){fillMemberSelect('dMember');fillMemberSelect('dViewMember');let today=new Date().toISOString().slice(0,10);if(!$('dDate').value)$('dDate').value=today;if(!$('dViewDate').value)$('dViewDate').value=today;if(!$('dViewMember').value)$('dViewMember').value=$('dMember').value;initDietUI();updateDietPreview();renderDiet()}if(p==='report'){fillReportSelect();renderReport()}if(p==='trainerAdmin')loadAdminTrainerAdmin();if(['calendar','membership','progress','alerts','analytics'].includes(p))initNewPages()}
+function go(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='members')renderMembers();if(p==='session')fillMemberSelect('sMember');if(p==='history'){fillMemberSelect('hMember');renderHistory()}if(p==='library'){renderLibrary();renderMemberExerciseGuideAdmin();}if(p==='diet'){fillMemberSelect('dMember');fillMemberSelect('dViewMember');let today=new Date().toISOString().slice(0,10);if(!$('dDate').value)$('dDate').value=today;if(!$('dViewDate').value)$('dViewDate').value=today;if(!$('dViewMember').value)$('dViewMember').value=$('dMember').value;initDietUI();updateDietPreview();renderDiet()}if(p==='report'){fillReportSelect();renderReport()}if(p==='trainerAdmin')loadAdminTrainerAdmin();if(p==='calendar'){initNewPages();loadAdminAllMemberActivity();loadStaffCalendar()}if(['membership','progress','alerts','analytics'].includes(p))initNewPages()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 function refreshAll(){renderDashboard();renderMembers();renderLibrary();fillMemberSelect('sMember');fillMemberSelect('hMember');fillMemberSelect('dMember');fillMemberSelect('dViewMember');fillReportSelect();renderHistory();renderReport();if(!document.getElementById('diet').classList.contains('hidden'))renderDiet();if(['calendar','membership','progress','alerts','analytics'].some(function(p){return !$(p).classList.contains('hidden')}))initNewPages()}
 function renderDashboard(){document.getElementById('mCount').textContent=db.members.length+'명';document.getElementById('sCount').textContent=db.sessions.length+'회';let now=new Date(),ym=now.toISOString().slice(0,7);document.getElementById('monthCount').textContent=db.sessions.filter(s=>(s.date||'').startsWith(ym)).length+'회';document.getElementById('libCount').textContent=db.library.length+'개';let rows=db.sessions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,7);document.getElementById('recentSessions').innerHTML=rows.length?`<table><thead><tr><th>날짜</th><th>회원</th><th>운동</th><th>회차</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(member(s.memberId)?.name||'삭제 회원')}</td><td>${esc(s.part)}</td><td>${esc(s.no)}회</td></tr>`).join('')}</tbody></table>`:'<div class="empty">아직 레슨 기록이 없습니다.</div>'}
@@ -1644,10 +1644,27 @@ function memberFoodMacroLabel(food){
 }
 function setMemberFoodMacro(macro){memberFoodMacro=macro;renderMemberFoodPicker()}
 function renderMemberFoodPicker(){
- const root=$('memberMealFoodPicker');if(!root)return;const q=($('memberMealSearch')?.value||'').trim().toLocaleLowerCase();
- const foods=DIET_FOODS.filter(f=>memberFoodMacroLabel(f)===memberFoodMacro&&(!q||f.name.toLocaleLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ const root=$('memberMealFoodPicker');if(!root)return;
+ const raw=($('memberMealSearch')?.value||'').trim();
+ const q=raw.toLocaleLowerCase().replace(/\s+/g,'');
  const tabs=[['carbs','탄수화물'],['protein','단백질'],['fat','지방'],['fruits','과일'],['vegetables','채소']];
- root.innerHTML='<div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+tabs.map(([key,label])=>'<button type="button" class="btn '+(memberFoodMacro===key?'primary':'')+'" onclick="setMemberFoodMacro(\''+key+'\')">'+label+'</button>').join('')+'</div><div class="tiny" style="margin-bottom:8px">'+({carbs:'밥·빵·면·감자 등 탄수화물 식품',protein:'고기·생선·달걀·콩류 등 단백질 식품',fat:'견과류·기름 등 지방 식품',fruits:'한국인이 자주 먹는 제철·일반 과일',vegetables:'아스파라거스·브로콜리·잎채소·버섯·김치·깍두기 등 채소류'}[memberFoodMacro])+' · 영양소 함량은 100g 기준</div>'+foods.map(f=>`<label class="member-food-option"><input type="checkbox" ${selectedMemberFoods.has(f.name)?'checked':''} onchange="toggleMemberFood(${JSON.stringify(f.name).replace(/"/g,'&quot;')},this.checked)"><span>${safeText(f.name)}</span></label>`).join('')||'<span class="tiny">이 분류에 해당하는 음식이 없습니다.</span>';
+ const categoryLabel={carbs:'탄수화물',protein:'단백질',fat:'지방',fruits:'과일',vegetables:'채소'};
+ const matches=q?DIET_FOODS.filter(f=>String(f.name||'').toLocaleLowerCase().replace(/\s+/g,'').includes(q)).sort((a,b)=>{
+  const an=a.name.toLocaleLowerCase().replace(/\s+/g,''),bn=b.name.toLocaleLowerCase().replace(/\s+/g,'');
+  return Number(!an.startsWith(q))-Number(!bn.startsWith(q))||a.name.localeCompare(b.name,'ko');
+ }).slice(0,30):[];
+ const foods=q?matches:DIET_FOODS.filter(f=>memberFoodMacroLabel(f)===memberFoodMacro).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ const intro=q?'검색 결과 · 음식 이름 앞글자 몇 글자만 입력해도 모든 분류에서 관련 음식이 표시됩니다.':({carbs:'밥·빵·면·감자 등 탄수화물 식품',protein:'고기·생선·달걀·콩류 등 단백질 식품',fat:'견과류·기름 등 지방 식품',fruits:'한국인이 자주 먹는 제철·일반 과일',vegetables:'아스파라거스·브로콜리·잎채소·버섯·김치·깍두기 등 채소류'}[memberFoodMacro]+' · 영양소 함량은 100g 기준');
+ const foodMarkup=q?foods.map(f=>{
+  const macro=memberFoodMacroLabel(f),safeName=JSON.stringify(f.name).replace(/"/g,'&quot;');
+  return '<button type="button" class="member-food-option" style="width:100%;text-align:left;cursor:pointer" onclick="toggleMemberFood('+safeName+','+(!selectedMemberFoods.has(f.name))+')"><span style="display:flex;justify-content:space-between;gap:10px"><span>'+safeText(f.name)+'</span><small>'+categoryLabel[macro]+'</small></span><small>'+(selectedMemberFoods.has(f.name)?'선택됨 · 다시 누르면 해제':'눌러서 음식 추가')+'</small></button>';
+ }).join(''):foods.map(f=>{
+  const safeName=JSON.stringify(f.name).replace(/"/g,'&quot;');
+  return '<label class="member-food-option"><input type="checkbox" '+(selectedMemberFoods.has(f.name)?'checked':'')+' onchange="toggleMemberFood('+safeName+',this.checked)"><span>'+safeText(f.name)+'</span></label>';
+ }).join('');
+ const picker='<div class="tiny" style="margin:8px 0">'+intro+'</div>'+(foodMarkup||(q?'<span class="tiny">일치하는 음식이 없습니다. 다른 검색어를 입력해 주세요.</span>':'<span class="tiny">이 분류에 해당하는 음식이 없습니다.</span>'));
+ const categoryTabs=q?'':'<div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+tabs.map(([key,label])=>'<button type="button" class="btn '+(memberFoodMacro===key?'primary':'')+'" onclick="setMemberFoodMacro('+JSON.stringify(key)+')">'+label+'</button>').join('')+'</div>';
+ root.innerHTML=categoryTabs+picker;
 }
 function toggleMemberFood(name,checked){if(checked){if(!selectedMemberFoods.has(name))selectedMemberFoods.set(name,100);}else selectedMemberFoods.delete(name);renderMemberFoodPicker();renderMemberMealSelected();previewMemberMeal();}
 function updateMemberFoodGrams(name,value){const grams=Number(value);if(Number.isFinite(grams)&&grams>=1&&grams<=3000)selectedMemberFoods.set(name,grams);previewMemberMeal();}
@@ -1701,8 +1718,8 @@ function showTrainerApp(){
  if(!root){root=document.createElement('section');root.id='trainerShell';root.style.cssText='display:none;min-height:100vh;background:#f4f6fa;padding:24px;';document.body.appendChild(root);}
  root.style.display='block';
  $('userLabel').textContent=(currentProfile?.display_name||currentUser?.email||'')+' · 트레이너';
- root.innerHTML=`<div style="max-width:1100px;margin:auto"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h1>WithAi 트레이너 공간</h1><p>관리자가 지정한 담당 회원과 해당 회원의 레슨·상담 기록을 관리합니다.</p></div></header><div class="panel"><h2>나의 담당 회원 일정</h2><p class="tiny">담당 회원에게 예약된 PT 레슨과 상담 일정을 월간 캘린더에서 확인합니다.</p><div class="calendar-toolbar"><button class="btn" type="button" onclick="shiftTrainerCalendar(-1)">이전 달</button><b id="trainerCalendarMonth"></b><button class="btn" type="button" onclick="shiftTrainerCalendar(1)">다음 달</button></div><div id="trainerCalendarGrid" class="withai-calendar-grid"></div><div id="trainerCalendarDetails" class="calendar-details"><div class="empty">담당 회원의 일정이 표시됩니다.</div></div></div><div class="panel"><h2>담당 회원</h2><div id="trainerMemberList">불러오는 중...</div></div><div class="panel" id="trainerWorkPanel" style="display:none"><h2 id="trainerMemberTitle">회원 레슨 기록</h2><div id="trainerConsultView"></div><h3>레슨 기록 작성</h3><div class="formgrid"><div class="field"><label>레슨 날짜</label><input id="trDate" type="date"></div><div class="field"><label>회차</label><input id="trNo" type="number" min="1" value="1"></div><div class="field"><label>운동 부위</label><input id="trPart" placeholder="예: 하체"></div><div class="field"><label>RPE</label><input id="trRpe" type="number" min="1" max="10" value="6"></div><div class="field full"><label>레슨 목표</label><input id="trGoal"></div><div class="field full"><label>운동 내용 (운동명을 줄바꿈으로 입력)</label><textarea id="trExercises" placeholder="고블릿 스쿼트&#10;레그프레스"></textarea></div><div class="field"><label>컨디션</label><input id="trCondition" value="보통"></div><div class="field full"><label>코칭 메모 / 다음 목표</label><textarea id="trNote"></textarea></div><div class="field full"><label>영상 URL</label><input id="trVideo" type="url"></div></div><button class="btn primary" onclick="saveTrainerSession()">레슨 기록 저장</button><div id="trainerSessionHistory" style="margin-top:18px"></div><hr class="sectionline"><h3>레슨 외 개인운동 처방</h3><p class="tiny">회원이 혼자 방문했을 때 수행할 운동을 날짜별로 지정합니다.</p><div class="formgrid"><div class="field"><label>운동 예정일</label><input id="trPersonalDate" type="date"></div><div class="field"><label>운동 예정 시간</label><input id="trPersonalTime" type="time" value="17:00"></div><div class="field"><label>프로그램 이름</label><input id="trPersonalTitle" placeholder="예: 하체 기초 근력 A"></div><div class="field"><label>운동 부위 / 목적</label><input id="trPersonalFocus" placeholder="예: 하체 · 스쿼트 패턴"></div><div class="field full"><label>운동 목록 (운동명 | 세트 | 횟수 | 중량)</label><textarea id="trPersonalExercises" rows="5" placeholder="레그프레스 | 3 | 12 | 40kg&#10;레그컬 | 3 | 15 | 20kg&#10;트레드밀 | 1 | 15분 | 걷기"></textarea></div><div class="field full"><label>트레이너 전달 사항</label><textarea id="trPersonalNote"></textarea></div></div><button class="btn primary" onclick="saveTrainerPersonalWorkout()">개인운동 처방 저장 및 회원에게 공유</button><div id="trainerPersonalWorkoutHistory" style="margin-top:14px"></div></div></div>`;
- $('trDate').value=localDateString(new Date());if($('trPersonalDate'))$('trPersonalDate').value=localDateString(new Date());if($('trPersonalTime'))$('trPersonalTime').value='17:00';loadTrainerMembers();
+ root.innerHTML=`<div style="max-width:1100px;margin:auto"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h1>WithAi 트레이너 공간</h1><p>관리자가 지정한 담당 회원과 해당 회원의 레슨·상담 기록을 관리합니다.</p></div></header><div class="panel"><h2>나의 담당 회원 일정</h2><p class="tiny">담당 회원에게 예약된 PT 레슨과 상담 일정을 월간 캘린더에서 확인합니다.</p><div class="calendar-toolbar"><button class="btn" type="button" onclick="shiftTrainerCalendar(-1)">이전 달</button><b id="trainerCalendarMonth"></b><button class="btn" type="button" onclick="shiftTrainerCalendar(1)">다음 달</button></div><div id="trainerCalendarGrid" class="withai-calendar-grid"></div><div id="trainerCalendarDetails" class="calendar-details"><div class="empty">담당 회원의 일정이 표시됩니다.</div></div></div><div class="panel"><h2>담당 회원</h2><div id="trainerMemberList">불러오는 중...</div></div><div class="panel" id="trainerWorkPanel" style="display:none"><h2 id="trainerMemberTitle">회원 레슨 기록</h2><div id="trainerConsultView"></div><div class="panel" id="trainerMemberDataView"><h3>담당 회원 기록 열람</h3><p class="tiny">담당 배정된 회원의 신체정보·식단·개인 운동 기록을 확인합니다.</p><div class="empty">회원 선택 후 기록을 불러옵니다.</div></div><h3>레슨 기록 작성</h3><div class="formgrid"><div class="field"><label>레슨 날짜</label><input id="trDate" type="date"></div><div class="field"><label>회차</label><input id="trNo" type="number" min="1" value="1"></div><div class="field"><label>운동 부위</label><input id="trPart" placeholder="예: 하체"></div><div class="field"><label>RPE</label><input id="trRpe" type="number" min="1" max="10" value="6"></div><div class="field full"><label>레슨 목표</label><input id="trGoal"></div><div class="field full"><label>운동 내용 (운동명을 줄바꿈으로 입력)</label><textarea id="trExercises" placeholder="고블릿 스쿼트&#10;레그프레스"></textarea></div><div class="field"><label>컨디션</label><input id="trCondition" value="보통"></div><div class="field full"><label>코칭 메모 / 다음 목표</label><textarea id="trNote"></textarea></div><div class="field full"><label>영상 URL</label><input id="trVideo" type="url"></div></div><button class="btn primary" onclick="saveTrainerSession()">레슨 기록 저장</button><div id="trainerSessionHistory" style="margin-top:18px"></div><hr class="sectionline"><h3>레슨 외 개인운동 처방</h3><p class="tiny">회원이 혼자 방문했을 때 수행할 운동을 날짜별로 지정합니다.</p><div class="formgrid"><div class="field"><label>운동 예정일</label><input id="trPersonalDate" type="date"></div><div class="field"><label>운동 예정 시간</label><input id="trPersonalTime" type="time" value="17:00"></div><div class="field"><label>프로그램 이름</label><input id="trPersonalTitle" placeholder="예: 하체 기초 근력 A"></div><div class="field"><label>운동 부위 / 목적</label><input id="trPersonalFocus" placeholder="예: 하체 · 스쿼트 패턴"></div><div class="field full"><label>운동 목록 (운동명 | 세트 | 횟수 | 중량)</label><textarea id="trPersonalExercises" rows="5" placeholder="레그프레스 | 3 | 12 | 40kg&#10;레그컬 | 3 | 15 | 20kg&#10;트레드밀 | 1 | 15분 | 걷기"></textarea></div><div class="field full"><label>트레이너 전달 사항</label><textarea id="trPersonalNote"></textarea></div></div><button class="btn primary" onclick="saveTrainerPersonalWorkout()">개인운동 처방 저장 및 회원에게 공유</button><div id="trainerPersonalWorkoutHistory" style="margin-top:14px"></div></div></div>`;
+ $('trDate').value=localDateString(new Date());if($('trPersonalDate'))$('trPersonalDate').value=localDateString(new Date());if($('trPersonalTime'))$('trPersonalTime').value='17:00';loadTrainerMembers();loadStaffCalendar();
 }
 let trainerSelectedMember=null;
 async function loadTrainerMembers(){
@@ -1720,7 +1737,7 @@ async function openTrainerMember(id){
  if(consultError){msg('상담 일지 조회 실패: '+consultError.message);return;}
  const c=consult?.consultation||{};
  $('trainerConsultView').innerHTML='<h3>초기 상담 일지</h3><div class="formgrid"><div class="field"><label>상담일</label><input id="trConsultDate" type="date" value="'+esc(c.date||localDateString(new Date()))+'"></div><div class="field"><label>담당 트레이너</label><input id="trConsultCoach" value="'+esc(c.coach||currentProfile?.display_name||'')+'"></div>'+[['Goal','운동 목적 및 목표'],['Experience','운동 경험 및 과거 이력'],['Health','질환·수술·부상·통증 및 제한 사항'],['Changes','최근 3개월간 신체 변화'],['Availability','생활 패턴 및 운동 가능 시간'],['Assessment','자세·움직임 평가 및 기초 측정'],['Preferences','회원의 걱정·선호·동기 요인'],['Plan','초기 레슨 방향 및 단계별 계획'],['Memo','트레이너 종합 의견 및 다음 확인 사항'],['ReviewDate','다음 재평가 예정일']].map(([k,label])=>'<div class="field full"><label>'+label+'</label><textarea id="trConsult'+k+'">'+esc(c[k==='ReviewDate'?'reviewDate':k.toLowerCase()]||'')+'</textarea></div>').join('')+'</div><button class="btn primary" onclick="saveTrainerConsultation()">상담 일지 내부 저장</button>';
- await loadTrainerSessions(id);await loadTrainerPersonalWorkoutHistory(id);
+ await loadTrainerMemberRecords(id);await loadTrainerSessions(id);await loadTrainerPersonalWorkoutHistory(id);
 }
 async function saveTrainerConsultation(){
  if(!trainerSelectedMember)return;
@@ -1734,6 +1751,24 @@ async function saveTrainerConsultation(){
 async function loadTrainerSessions(id){
  const {data,error}=await supabaseClient.from('withai_app_training_sessions').select('id,session_date,session_number,training_part,goal,exercises,rpe,condition,good,coaching_note,next_goal,video_url').eq('app_member_id',id).is('deleted_at',null).order('session_date',{ascending:false});
  $('trainerSessionHistory').innerHTML=error?'레슨 조회 실패: '+esc(error.message):(data?.length?data.map(x=>'<div class="panel"><b>'+esc(x.session_date||'날짜 미입력')+' · '+esc(x.session_number||'')+'회차 · '+esc(x.training_part||'')+'</b><p>'+esc(x.goal||'')+'</p><p class="tiny">운동: '+esc((x.exercises||[]).map(e=>e.name||'').join(', '))+'</p><p>'+esc(x.coaching_note||'')+'</p>'+(x.next_goal?'<p class="tiny">다음 목표: '+esc(x.next_goal)+'</p>':'')+(x.video_url?'<a href="'+esc(safeUrl(x.video_url))+'" target="_blank" rel="noopener">영상 보기</a>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="editSharedTrainingSession(\''+x.id+'\')">수정</button><button class="btn danger" onclick="deleteSharedTrainingSession(\''+x.id+'\')">삭제</button></div></div>').join(''):'<p>레슨 기록이 없습니다.</p>');
+}
+async function loadTrainerMemberRecords(id){
+ const host=$('trainerMemberDataView');if(!host)return;
+ host.innerHTML='<h3>담당 회원 기록 열람</h3><div class="empty">회원의 신체정보·식단·운동 기록을 불러오는 중...</div>';
+ try{
+  const {data,error}=await supabaseClient.rpc('withai_staff_get_member_records',{p_app_member_id:String(id)});
+  if(error)throw error;
+  if(!data||data.ok!==true)throw new Error(data?.message||'회원 기록을 불러오지 못했습니다.');
+  const m=data.member||{},meals=Array.isArray(data.meals)?data.meals:[],measurements=Array.isArray(data.measurements)?data.measurements:[],exercises=Array.isArray(data.memberExercises)?data.memberExercises:[];
+  const fmt=(v,d=1)=>v===null||v===undefined||v===''?'-':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d});
+  const mealRows=meals.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,30);
+  const measurementRows=measurements.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12);
+  const exerciseRows=exercises.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,20);
+  const mealHtml=mealRows.length?'<div style="overflow-x:auto"><table><thead><tr><th>날짜</th><th>식사</th><th>음식</th><th>섭취량</th><th>열량</th><th>탄수화물</th><th>단백질</th><th>지방</th></tr></thead><tbody>'+mealRows.map(x=>'<tr><td>'+safeText(x.date||'-')+'</td><td>'+safeText(x.meal||'-')+'</td><td>'+safeText(x.food||'-')+'</td><td>'+fmt(x.grams,0)+'g</td><td>'+fmt(x.kcal,0)+'kcal</td><td>'+fmt(x.carbs)+'g</td><td>'+fmt(x.protein)+'g</td><td>'+fmt(x.fat)+'g</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">저장된 식단 기록이 없습니다.</div>';
+  const measureHtml=measurementRows.length?'<div style="overflow-x:auto"><table><thead><tr><th>측정일</th><th>체중</th><th>체지방률</th><th>골격근량</th><th>허리둘레</th></tr></thead><tbody>'+measurementRows.map(x=>'<tr><td>'+safeText(x.date||'-')+'</td><td>'+fmt(x.weight)+'kg</td><td>'+fmt(x.bodyFat)+'%</td><td>'+fmt(x.muscle)+'kg</td><td>'+fmt(x.waist)+'cm</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">저장된 신체 측정 기록이 없습니다.</div>';
+  const exerciseHtml=exerciseRows.length?exerciseRows.map(x=>'<div style="padding:10px 0;border-bottom:1px solid #edf0f2"><b>'+safeText(x.date||'날짜 미입력')+' · '+safeText(x.name||'운동')+'</b><div class="tiny">'+safeText(x.part||'')+'</div>'+((x.setDetails||[]).length?(x.setDetails||[]).map((set,i)=>'<span class="tag" style="margin:4px 4px 0 0">세트 '+(i+1)+' · '+(set.weight!==null&&set.weight!==undefined&&set.weight!==''?fmt(set.weight)+'kg':'맨몸')+' × '+safeText(set.reps||'-')+'</span>').join(''):'<div class="tiny">세트별 상세 정보 없음</div>')+'</div>').join(''):'<div class="empty">저장된 개인 운동 기록이 없습니다.</div>';
+  host.innerHTML='<h3>담당 회원 기록 열람</h3><p class="tiny">읽기 전용 · '+safeText(m.name||trainerSelectedMember?.member_name||'회원')+' 회원</p><div class="grid3"><div class="statbox"><span class="tiny">기본 정보</span><b>'+safeText(m.age??'-')+'세 · '+safeText(m.sex==='female'?'여성':m.sex==='male'?'남성':'-')+'</b><span class="tiny">키 '+fmt(m.height,0)+'cm · 현재 체중 '+fmt(m.weight)+'kg</span></div><div class="statbox"><span class="tiny">운동 목표</span><b>'+safeText(m.goal||'미설정')+'</b><span class="tiny">활동지수 '+safeText(m.activityFactor??'-')+'</span></div><div class="statbox"><span class="tiny">기록 현황</span><b>식단 '+meals.length+'건 · 운동 '+exercises.length+'건</b><span class="tiny">신체 측정 '+measurements.length+'건</span></div></div><h3 style="margin-top:18px">회원 신체 측정 기록</h3>'+measureHtml+'<h3 style="margin-top:18px">회원 직접 입력 식단 기록 · 최근 30건</h3>'+mealHtml+'<h3 style="margin-top:18px">회원 직접 입력 개인 운동 기록 · 최근 20건</h3>'+exerciseHtml;
+ }catch(e){host.innerHTML='<h3>담당 회원 기록 열람</h3><div class="empty">기록 조회 실패: '+safeText(e?.message||String(e))+'<br>Supabase에 담당 회원 기록 조회 SQL이 적용되었는지 확인해 주세요.</div>';}
 }
 async function saveTrainerSession(){
  if(!trainerSelectedMember)return;
@@ -1869,7 +1904,7 @@ window.withAiPersistMeasurement=async(row)=>{
  const {error}=await supabaseClient.from('withai_app_body_measurements').insert(payload);if(error)throw error;
 };
 
-async function checkSession(){const {data:{session}}=await supabaseClient.auth.getSession();if(!session){showGate();return}currentUser=session.user;const {data:profile,error}=await supabaseClient.from('profiles').select('id,email,display_name,role,approval_status').eq('id',currentUser.id).maybeSingle();if(error)throw error;if(!profile){authMsg('관리자 프로필을 찾을 수 없습니다.');return}currentProfile=profile;if(profile.role==='admin'){showApp();window.withAiCloudEnabled=true;$('approvalPanel').classList.remove('hidden');await loadSnapshot();setupRealtimeSync();await loadPending();return}if(profile.role==='trainer'){showTrainerApp();return}await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;showGate();authMsg('관리자 또는 트레이너 계정만 로그인할 수 있습니다.');}
+async function checkSession(){const {data:{session}}=await supabaseClient.auth.getSession();if(!session){showGate();return}currentUser=session.user;const {data:profile,error}=await supabaseClient.from('profiles').select('id,email,display_name,role,approval_status').eq('id',currentUser.id).maybeSingle();if(error)throw error;if(!profile){authMsg('관리자 프로필을 찾을 수 없습니다.');return}currentProfile=profile;if(profile.role==='admin'){showApp();window.withAiCloudEnabled=true;$('approvalPanel').classList.remove('hidden');await loadSnapshot();setupRealtimeSync();await loadPending();await loadAdminAllMemberActivity();loadStaffCalendar();return}if(profile.role==='trainer'){showTrainerApp();return}await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;showGate();authMsg('관리자 또는 트레이너 계정만 로그인할 수 있습니다.');}
 async function loadSnapshot(options={}){
  if(!currentUser||cloudSyncBusy)return;
  cloudSyncBusy=true;
@@ -2032,6 +2067,47 @@ let authListenerReady=false;
 /* WithAi role-scoped month calendars */
 let staffCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let trainerCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let adminMemberActivityRows=[],adminMemberActivityData=null;
+function withAiRecordDate(row){
+ const r=row?.entry||row;
+ const keys=['date','session_date','meal_date','logged_on','record_date','measured_on','workout_date','training_date','entry_date','created_at','recorded_at','updated_at'];
+ for(const k of keys){const v=r?.[k]||row?.[k];if(v){const d=String(v).slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;}}
+ return '';
+}
+function withAiRecordMemberId(row){return String(row?.member_id??row?.app_member_id??row?.memberId??'');}
+function withAiRecordTitle(row,type){
+ const r=row?.entry||row;
+ if(type==='meal')return r.food||r.food_name||r.name||r.menu||r.meal_type||r.meal||'식단 기록';
+ if(type==='workout')return r.exercise_name||r.exercise||r.title||r.name||r.workout_name||r.session_type||'운동 기록';
+ return '신체 측정 기록';
+}
+function withAiRecordSummary(row,type){
+ const r=row?.entry||row,parts=[];
+ for(const k of ['meal','meal_type','grams','amount','kcal','calories','weight','weight_kg','body_fat','body_fat_percent','muscle_kg','sets','reps','note','memo'])if(r?.[k]!==undefined&&r[k]!==null&&r[k]!=='')parts.push(k+': '+String(r[k]));
+ if(Array.isArray(r?.setDetails))parts.push('세트: '+r.setDetails.map((x,i)=>(i+1)+'세트 '+(x.weight||'-')+'kg × '+(x.reps||'-')+'회').join(' / '));
+ return parts.slice(0,7).join(' · ');
+}
+async function loadAdminAllMemberActivity(){
+ const host=$('adminMemberActivitySummary');if(!host||currentProfile?.role!=='admin')return;
+ try{
+  const {data,error}=await supabaseClient.rpc('withai_admin_get_all_member_activity');
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.message||'전체 회원 기록을 조회하지 못했습니다.');
+  adminMemberActivityData=data;
+  const members=data.members||[],names=Object.fromEntries(members.map(m=>[String(m.id),m.name||m.display_name||'회원']));
+  const sets=[['meal','식단',data.meals||[]],['workout','회원 운동',data.member_exercises||[]],['workout','PT 레슨 기록',data.training_sessions||[]],['measurement','신체 측정',data.weight_logs||[]],['measurement','회원 직접 측정',data.app_measurements||[]]];
+  adminMemberActivityRows=sets.flatMap(([type,label,records])=>records.map((r,i)=>{
+   const memberId=withAiRecordMemberId(r),date=withAiRecordDate(r);
+   return {id:'member-'+type+'-'+i,memberId,date,time:'',type,title:withAiRecordTitle(r,type),shortTitle:(names[memberId]||'회원')+' '+label,memberName:names[memberId]||'회원',duration:null,status:'completed',note:withAiRecordSummary(r,type),raw:r};
+  }).filter(x=>x.date));
+  const count=(key)=>((data[key]||[]).length);
+  host.innerHTML='<div class="cards"><div class="card"><div class="label">회원</div><div class="metric">'+members.length+'명</div></div><div class="card"><div class="label">식단</div><div class="metric">'+count('meals')+'건</div></div><div class="card"><div class="label">운동</div><div class="metric">'+(count('training_sessions')+count('member_exercises'))+'건</div></div><div class="card"><div class="label">신체 측정</div><div class="metric">'+(count('weight_logs')+count('app_measurements'))+'건</div></div></div>'+
+   sets.map(([type,label,records])=>'<h3>'+label+' 기록 ('+records.length+'건)</h3>'+(records.length?'<div style="overflow:auto"><table><thead><tr><th>날짜</th><th>회원</th><th>내용</th><th>기록 요약</th></tr></thead><tbody>'+records.slice().sort((a,b)=>withAiRecordDate(b).localeCompare(withAiRecordDate(a))).slice(0,50).map(r=>{const mid=withAiRecordMemberId(r);return '<tr><td>'+safeText(withAiRecordDate(r)||'-')+'</td><td>'+safeText(names[mid]||'회원')+'</td><td>'+safeText(withAiRecordTitle(r,type))+'</td><td>'+safeText(withAiRecordSummary(r,type)||'-')+'</td></tr>';}).join('')+'</tbody></table></div><p class="tiny">최근 최대 50건 표시</p>':'<div class="empty">저장된 '+label+' 기록이 없습니다.</div>')).join('');
+ }catch(e){
+  adminMemberActivityData=null;adminMemberActivityRows=[];
+  host.innerHTML='<div class="empty">회원 입력 기록 연결이 아직 완료되지 않았습니다: '+safeText(e.message||String(e))+'<br>첨부한 관리자 전체회원 기록조회 SQL을 Supabase SQL Editor에서 실행해야 합니다.</div>';
+ }
+}
 let memberCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let staffCalendarRows=[],trainerCalendarRows=[],staffCalendarSelected='',trainerCalendarSelected='',memberCalendarSelected='';
 const withAiCalendarWeekdays=['일','월','화','수','목','금','토'];
@@ -2048,27 +2124,49 @@ function withAiRenderMonth(hostId,labelId,month,events,selected,onSelect){
  host.innerHTML=out;
 }
 function withAiStaffEventRows(rows,memberNames){
- return (rows||[]).map(a=>{const d=new Date(a.starts_at);return {id:a.id,date:withAiDateKey(d),time:d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),type:a.event_type||'lesson',title:a.title||'일정',shortTitle:(memberNames[a.app_member_id]||'회원')+' '+(a.event_type==='consultation'?'상담':a.event_type==='personal'?'개인운동':'PT'),memberName:memberNames[a.app_member_id]||'회원',duration:a.duration_minutes||50,status:a.status,note:a.note||''}});
+ return (rows||[]).map(a=>{const d=new Date(a.starts_at);return {id:a.id,memberId:String(a.app_member_id),date:withAiDateKey(d),time:d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),type:a.event_type||'lesson',title:a.title||'일정',shortTitle:(memberNames[a.app_member_id]||'회원')+' '+(a.event_type==='consultation'?'상담':a.event_type==='personal'?'개인운동':'PT'),memberName:memberNames[a.app_member_id]||'회원',duration:a.duration_minutes||50,status:a.status,note:a.note||'',trainerName:a.trainer_name||''}});
+}
+function withAiStaffPersonalRows(rows,memberNames){
+ return (rows||[]).map(p=>({id:p.id,memberId:String(p.app_member_id),date:p.scheduled_date||'',time:p.scheduled_time||'',type:'personal',title:p.title||'개인운동 처방',shortTitle:(memberNames[p.app_member_id]||'회원')+' 개인운동',memberName:memberNames[p.app_member_id]||'회원',duration:null,status:p.status||'scheduled',note:p.coach_note||'',focus:p.focus||'',exercises:p.exercises||[],trainerName:p.trainer_name||''})).filter(p=>p.date);
+}
+function withAiStaffSessionRows(rows,memberNames){
+ return (rows||[]).map(x=>({id:'session-'+x.id,memberId:String(x.app_member_id),date:x.session_date||'',time:'',type:'lesson',title:'레슨 기록 · '+(x.training_part||'PT'),shortTitle:(memberNames[x.app_member_id]||'회원')+' 레슨 완료',memberName:memberNames[x.app_member_id]||'회원',duration:null,status:'completed',note:x.coaching_note||x.goal||'',focus:x.training_part||'',exercises:[],trainerName:''})).filter(x=>x.date);
 }
 async function loadStaffCalendar(){
- const hostId=currentProfile?.role==='admin'?'staffCalendarGrid':'trainerCalendarGrid';
- const detailId=currentProfile?.role==='admin'?'staffCalendarDetails':'trainerCalendarDetails';
- const labelId=currentProfile?.role==='admin'?'staffCalendarMonth':'trainerCalendarMonth';
+ const isAdmin=currentProfile?.role==='admin';
+ const hostId=isAdmin?'staffCalendarGrid':'trainerCalendarGrid';
+ const detailId=isAdmin?'staffCalendarDetails':'trainerCalendarDetails';
+ const labelId=isAdmin?'staffCalendarMonth':'trainerCalendarMonth';
  if(!$(hostId)||!supabaseClient||!currentUser)return;
- const {data,error}=await supabaseClient.from('withai_app_appointments').select('id,app_member_id,event_type,title,starts_at,duration_minutes,status,note,trainer_user_id').in('event_type',['lesson','consultation']).neq('status','cancelled').order('starts_at');
- if(error){$(hostId).innerHTML='<div class="empty">일정을 불러오지 못했습니다: '+safeText(error.message)+'</div>';return;}
- let names={};
- if(currentProfile?.role==='admin'){(window.withAiGetDB()?.members||[]).forEach(m=>names[String(m.id)]=m.name);}
- else {const {data:assigned}=await supabaseClient.from('withai_app_member_assignments').select('app_member_id,member_name').eq('trainer_user_id',currentUser.id);(assigned||[]).forEach(m=>names[m.app_member_id]=m.member_name);}
- const rows=withAiStaffEventRows(data,names);
- if(currentProfile?.role==='admin'){staffCalendarRows=rows;withAiRenderMonth(hostId,labelId,staffCalendarMonth,rows,staffCalendarSelected,'selectStaffCalendarDate');}
- else {trainerCalendarRows=rows;withAiRenderMonth(hostId,labelId,trainerCalendarMonth,rows,trainerCalendarSelected,'selectTrainerCalendarDate');}
- const chosen=currentProfile?.role==='admin'?staffCalendarSelected:trainerCalendarSelected;
- if(chosen)withAiRenderStaffDetails(detailId,rows,chosen);
+ const [appointmentsRes,workoutsRes,sessionsRes,assignmentsRes]=await Promise.all([
+  supabaseClient.from('withai_app_appointments').select('id,app_member_id,event_type,title,starts_at,duration_minutes,status,note,trainer_user_id').in('event_type',['lesson','consultation','personal']).order('starts_at'),
+  supabaseClient.from('withai_app_personal_workouts').select('id,app_member_id,scheduled_date,scheduled_time,title,focus,exercises,coach_note,status,trainer_user_id').order('scheduled_date'),
+  supabaseClient.from('withai_app_training_sessions').select('id,app_member_id,session_date,session_number,training_part,goal,coaching_note').is('deleted_at',null).order('session_date'),
+  supabaseClient.from('withai_app_member_assignments').select('app_member_id,member_name,trainer_user_id')
+ ]);
+ const firstError=appointmentsRes.error||workoutsRes.error||sessionsRes.error||assignmentsRes.error;
+ if(firstError){$(hostId).innerHTML='<div class="empty">전체 일정을 불러오지 못했습니다: '+safeText(firstError.message)+' · 캘린더 테이블의 관리자 조회 권한을 확인해 주세요.</div>';return;}
+ const names={};
+ if(isAdmin)(window.withAiGetDB()?.members||[]).forEach(m=>names[String(m.id)]=m.name);
+ (assignmentsRes.data||[]).forEach(m=>{if(!names[String(m.app_member_id)]&&m.member_name)names[String(m.app_member_id)]=m.member_name;});
+ const appointmentRows=withAiStaffEventRows(appointmentsRes.data,names);
+ const workoutRows=withAiStaffPersonalRows(workoutsRes.data,names);
+ const sessionRows=withAiStaffSessionRows(sessionsRes.data,names);
+ if(isAdmin&&adminMemberActivityData===null)await loadAdminAllMemberActivity();
+ const rows=[...appointmentRows,...workoutRows,...sessionRows,...(isAdmin?adminMemberActivityRows:[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(isAdmin){staffCalendarRows=rows;withAiRenderMonth(hostId,labelId,staffCalendarMonth,rows,staffCalendarSelected,'selectStaffCalendarDate');}
+ else {
+  const assignedIds=new Set((assignmentsRes.data||[]).filter(x=>x.trainer_user_id===currentUser.id).map(x=>String(x.app_member_id)));
+  trainerCalendarRows=rows.filter(x=>assignedIds.has(x.memberId));
+  withAiRenderMonth(hostId,labelId,trainerCalendarMonth,trainerCalendarRows,trainerCalendarSelected,'selectTrainerCalendarDate');
+ }
+ const visibleRows=isAdmin?staffCalendarRows:trainerCalendarRows;
+ const chosen=isAdmin?staffCalendarSelected:trainerCalendarSelected;
+ if(chosen)withAiRenderStaffDetails(detailId,visibleRows,chosen);
 }
 function withAiRenderStaffDetails(hostId,rows,date){
  const host=$(hostId);if(!host)return;const matches=rows.filter(e=>e.date===date).sort((a,b)=>a.time.localeCompare(b.time));
- host.innerHTML='<b>'+safeText(date)+' 일정</b>'+(matches.length?matches.map(e=>'<div class="calendar-detail-event"><b>'+safeText(e.time)+' · '+safeText(e.title)+'</b><div class="tiny">'+safeText(e.memberName)+' · '+(e.type==='consultation'?'상담':e.type==='lesson'?'PT 레슨':'개인운동')+' · '+e.duration+'분 · '+(e.status==='completed'?'완료':'예약')+'</div>'+(e.note?'<p class="tiny">'+safeText(e.note)+'</p>':'')+'</div>').join(''):'<p class="tiny">이 날짜에 예약된 PT·상담 일정이 없습니다.</p>');
+ host.innerHTML='<b>'+safeText(date)+' 전체 일정</b>'+(matches.length?matches.map(e=>'<div class="calendar-detail-event"><b>'+safeText(e.time||'시간 미정')+' · '+safeText(e.title)+'</b><div class="tiny">'+safeText(e.memberName)+' · '+(e.type==='consultation'?'상담':e.type==='lesson'?'PT 레슨':e.type==='meal'?'식단 기록':e.type==='workout'?'운동 기록':e.type==='measurement'?'신체 측정':'개인운동')+(e.duration?' · '+e.duration+'분':'')+' · '+(e.status==='completed'?'완료':e.status==='cancelled'?'취소':e.status==='no_show'?'노쇼':'예약')+'</div>'+(e.focus?'<p class="tiny">운동 목적: '+safeText(e.focus)+'</p>':'')+(e.exercises?.length?'<p class="tiny">처방 운동: '+e.exercises.map(x=>safeText(x.name||'운동')+' '+safeText(x.sets||'-')+'세트 × '+safeText(x.reps||'-')).join(' / ')+'</p>':'')+(e.note?'<p class="tiny">'+safeText(e.note)+'</p>':'')+'</div>').join(''):'<p class="tiny">이 날짜에 등록된 일정이 없습니다.</p>');
 }
 function selectStaffCalendarDate(date){staffCalendarSelected=date;withAiRenderMonth('staffCalendarGrid','staffCalendarMonth',staffCalendarMonth,staffCalendarRows,date,'selectStaffCalendarDate');withAiRenderStaffDetails('staffCalendarDetails',staffCalendarRows,date)}
 function selectTrainerCalendarDate(date){trainerCalendarSelected=date;withAiRenderMonth('trainerCalendarGrid','trainerCalendarMonth',trainerCalendarMonth,trainerCalendarRows,date,'selectTrainerCalendarDate');withAiRenderStaffDetails('trainerCalendarDetails',trainerCalendarRows,date)}
