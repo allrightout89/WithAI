@@ -2100,7 +2100,7 @@ async function loadStaffCalendar(){
  const [appointmentsRes,workoutsRes,sessionsRes,assignmentsRes]=await Promise.all([
   supabaseClient.from('withai_app_appointments').select('id,app_member_id,event_type,title,starts_at,duration_minutes,status,note,trainer_user_id').in('event_type',['lesson','consultation','personal']).order('starts_at'),
   supabaseClient.from('withai_app_personal_workouts').select('id,app_member_id,scheduled_date,scheduled_time,title,focus,exercises,coach_note,status,trainer_user_id').order('scheduled_date'),
-  supabaseClient.from('withai_app_training_sessions').select('id,app_member_id,session_date,session_number,training_part,goal,coaching_note,trainer_user_id').is('deleted_at',null).order('session_date'),
+  supabaseClient.from('withai_app_training_sessions').select('id,app_member_id,session_date,session_number,training_part,goal,coaching_note').is('deleted_at',null).order('session_date'),
   supabaseClient.from('withai_app_member_assignments').select('app_member_id,member_name,trainer_user_id')
  ]);
  const firstError=appointmentsRes.error||workoutsRes.error||sessionsRes.error||assignmentsRes.error;
