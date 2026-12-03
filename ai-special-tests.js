@@ -52,7 +52,7 @@ const tests={
   ['Phalen test','수근관 증후군 관련 증상 유발 여부','손등을 서로 맞대고 손목을 굽힌 자세를 최대 60초 이내 편안한 범위에서 유지한다.','엄지·검지·중지 및 약지 일부의 익숙한 저림/감각 이상.','단독 진단 금지. AAOS는 Phalen/Tinel 단독 사용을 권고하지 않으며 병력·감각·근력·CTS-6 등과 함께 판단.'],
   ['Tinel sign at carpal tunnel','정중신경 자극 소견 확인','손목 손바닥 쪽 수근관 위를 가볍게 두드린다.','정중신경 분포 손가락으로 익숙한 저림이 퍼짐.','민감도 제한. 단독으로 확진·배제하지 않는다.'],
   ['Durkan / Carpal compression test','수근관 압박 시 정중신경 증상 확인','수근관 부위에 부드럽고 일정한 압박을 최대 약 30초 적용한다.','정중신경 분포의 익숙한 저림·감각 이상.','과도한 압박 금지. 다른 감각·근력 평가와 함께 해석.'],
-  ['Finkelstein / Eichhoff maneuver','엄지 쪽 손목 힘줄 구획 통증 확인','엄지를 손바닥 안에 넣고 손가락으로 감싼 뒤 손목을 새끼손가락 방향으로 부드럽게 기울인다.','요골 경상돌기 주변의 국소 통증.','검사 변형에 따라 자극이 과도할 수 있다. 엄지 관절 자체 통증과 구분하고 무리하게 당기지 않는다.'],
+  ['Eichhoff maneuver (Finkelstein과 구분)','엄지 쪽 손목 힘줄 구획 통증 확인','엄지를 손바닥 안에 넣고 손가락으로 감싼 뒤 손목을 새끼손가락 방향으로 부드럽게 기울인다.','요골 경상돌기 주변의 국소 통증.','검사 변형에 따라 자극이 과도할 수 있다. 엄지 관절 자체 통증과 구분하고 무리하게 당기지 않는다.'],
   ['TFCC load / fovea tenderness (clinician assessment)','손목 새끼손가락 쪽 TFCC 주변 증상 평가','전문가가 척골와 부위 압통과 전완 회전·척측 편위·축성 부하 반응을 병력에 맞춰 평가한다.','척골와의 국소 압통 또는 익숙한 척측 손목 통증.','손목 불안정·외상 시 임상가 평가 및 필요 영상검사. 자가 압박검사 금지.']
  ],
  hip:[
@@ -95,7 +95,7 @@ function install(){
  const panel=document.createElement('div');panel.id='rcSpecialTests';panel.className='panel';
  panel.innerHTML='<h2>3. 관절별 스페셜 테스트 라이브러리</h2><p class="rc-st-note">통증 위치와 증상에 맞는 검사만 선택하세요. 각 검사는 목적·방법·양성 반응·해석 한계를 함께 제공합니다. 모든 검사를 일괄 시행하지 않습니다.</p><div class="formgrid"><div class="field"><label>검사할 신체 부위 / 관절</label><select id="rcTestRegion">'+options+'</select></div><div class="field"><label>통증 위치 / 증상 패턴</label><select id="rcPainPattern"><option value="">부위 선택 후 해당 증상 선택</option></select></div></div><div id="rcTestList" class="rc-test-list"></div><div class="rc-st-note">검사 전후 통증 강도, 좌우 차이, 익숙한 증상 재현 여부를 기록하세요. 양성 하나만으로 질환을 확진하거나 운동 처방을 결정하지 않습니다.</div>';
  const buttons=section.querySelector('.btnrow');if(buttons)buttons.parentNode.insertBefore(panel,buttons);else section.appendChild(panel);
- const style=document.createElement('style');style.textContent='#rcSpecialTests{margin-top:14px}#rcSpecialTests .rc-st-note{font-size:11px;line-height:1.65;color:#657080;margin:8px 0 12px}.rc-test-list{display:grid;gap:9px;margin-top:12px}.rc-test-card{border:1px solid #e3e8ee;border-radius:11px;padding:12px;background:#fff}.rc-test-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.rc-test-top b{font-size:13px}.rc-test-card p{font-size:11px;line-height:1.65;margin:7px 0;color:#3e4855}.rc-test-card p strong{color:#17212b}.rc-test-result{width:150px;flex-shrink:0}.rc-test-warning{background:#fff7e8;border-radius:8px;padding:9px;font-size:10px;line-height:1.55;color:#755400;margin-top:8px}@media(max-width:650px){.rc-test-top{align-items:flex-start;flex-direction:column}.rc-test-result{width:100%}}';document.head.appendChild(style);
+ const style=document.createElement('style');style.textContent='#rcSpecialTests{margin-top:14px}#rcSpecialTests .rc-st-note{font-size:11px;line-height:1.65;color:#657080;margin:8px 0 12px}.rc-test-list{display:grid;gap:9px;margin-top:12px}.rc-test-card{border:1px solid #e3e8ee;border-radius:11px;padding:12px;background:#fff}.rc-test-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.rc-test-top b{font-size:13px}.rc-test-card p{font-size:11px;line-height:1.65;margin:7px 0;color:#3e4855}.rc-test-card p strong{color:#17212b}.rc-test-result{width:150px;flex-shrink:0}.rc-st-recommended{display:inline-block;background:#fff2bd;color:#715b00;border-radius:20px;padding:3px 7px;font-size:10px;margin-left:5px}.rc-test-warning{background:#fff7e8;border-radius:8px;padding:9px;font-size:10px;line-height:1.55;color:#755400;margin-top:8px}@media(max-width:650px){.rc-test-top{align-items:flex-start;flex-direction:column}.rc-test-result{width:100%}}';document.head.appendChild(style);
  const region=$('rcTestRegion'),pattern=$('rcPainPattern'),list=$('rcTestList');
  const patterns={
   cervical:['목 뒤·옆 통증','팔로 뻗치는 통증·저림','두통·목 회전 제한'],
@@ -109,10 +109,26 @@ function install(){
   ankle:['발목 바깥쪽 접질림·불안정','발목 안쪽 통증','발목 위쪽 통증·고위 염좌 의심','뒤꿈치 뒤쪽 통증·아킬레스건'],
   foot:['발뒤꿈치·발바닥 첫발 통증','발가락으로 퍼지는 저림·화끈거림','발바닥·발목 안쪽 저림','발목·발 외상 후 뼈 압통']
  };
+ const recommendationMap={
+  cervical:{1:[0,1,2],2:[0,1,2]},
+  lumbar:{1:[0,1,2,3],2:[0,2]},
+  thoracic:{},
+  shoulder:{1:[0,1,2,3,4],2:[0,1,2,3,4],3:[7],4:[4,8],5:[6,8]},
+  elbow:{0:[0,1,2],1:[3],2:[4]},
+  wrist:{0:[0,1,2],1:[3],2:[4]},
+  hip:{0:[0,1,2],1:[3,4],2:[3,4],3:[3,4]},
+  knee:{0:[6],1:[3],2:[4,5],3:[4,5],4:[0,1,2,3]},
+  ankle:{0:[0,1],1:[0,1],2:[2,3],3:[4]},
+  foot:{0:[0],1:[1],2:[2],3:[3]}
+ };
+ function renderList(){
+  const r=region.value,arr=tests[r]||[],selected=pattern.selectedIndex-1,preferred=(recommendationMap[r]||{})[selected]||[];
+  const order=preferred.length?[...preferred,...arr.map((_,i)=>i).filter(i=>!preferred.includes(i))]:arr.map((_,i)=>i);
+  list.innerHTML=order.map(i=>{const t=arr[i],isPreferred=preferred.includes(i);return '<article class="rc-test-card"><div class="rc-test-top"><b>'+esc(t[0])+(isPreferred?' <span class="rc-st-recommended">증상 패턴 권장</span>':'')+'</b><select class="rc-test-result" data-test-index="'+i+'"><option value="미실시">결과: 미실시</option><option value="음성">음성</option><option value="양성">양성</option><option value="불명확">불명확</option></select></div><p><strong>목적</strong> · '+esc(t[1])+'</p><p><strong>검사 방법</strong> · '+esc(t[2])+'</p><p><strong>양성 반응</strong> · '+esc(t[3])+'</p><p><strong>해석·한계</strong> · '+esc(t[4])+'</p></article>';}).join('');
+ }
  function render(){
-  const r=region.value,arr=tests[r]||[];
-  pattern.innerHTML='<option value="">증상 패턴 선택</option>'+(patterns[r]||[]).map(x=>'<option>'+esc(x)+'</option>').join('');
-  list.innerHTML=arr.map((t,i)=>'<article class="rc-test-card"><div class="rc-test-top"><b>'+esc(t[0])+'</b><select class="rc-test-result" data-test-index="'+i+'"><option value="미실시">결과: 미실시</option><option value="음성">음성</option><option value="양성">양성</option><option value="불명확">불명확</option></select></div><p><strong>목적</strong> · '+esc(t[1])+'</p><p><strong>검사 방법</strong> · '+esc(t[2])+'</p><p><strong>양성 반응</strong> · '+esc(t[3])+'</p><p><strong>해석·한계</strong> · '+esc(t[4])+'</p></article>').join('');
+  pattern.innerHTML='<option value="">증상 패턴 선택</option>'+(patterns[region.value]||[]).map(x=>'<option>'+esc(x)+'</option>').join('');
+  renderList();
  }
  region.onchange=()=>{render();const c=$('rcCondition');if(c&&Array.from(c.options).some(o=>o.value===region.value))c.value=region.value;};
  condition.onchange=()=>{const map={disc:'lumbar',stenosis:'lumbar',senior:'knee'};const next=map[condition.value]||condition.value;if(tests[next]){region.value=next;render();}};
