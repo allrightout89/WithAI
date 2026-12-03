@@ -115,6 +115,7 @@ function install(){
   list.innerHTML=arr.map((t,i)=>'<article class="rc-test-card"><div class="rc-test-top"><b>'+esc(t[0])+'</b><select class="rc-test-result" data-test-index="'+i+'"><option value="미실시">결과: 미실시</option><option value="음성">음성</option><option value="양성">양성</option><option value="불명확">불명확</option></select></div><p><strong>목적</strong> · '+esc(t[1])+'</p><p><strong>검사 방법</strong> · '+esc(t[2])+'</p><p><strong>양성 반응</strong> · '+esc(t[3])+'</p><p><strong>해석·한계</strong> · '+esc(t[4])+'</p></article>').join('');
  }
  region.onchange=()=>{render();const c=$('rcCondition');if(c&&Array.from(c.options).some(o=>o.value===region.value))c.value=region.value;};
+ condition.onchange=()=>{const map={disc:'lumbar',stenosis:'lumbar',senior:'knee'};const next=map[condition.value]||condition.value;if(tests[next]){region.value=next;render();}};
  pattern.onchange=()=>{const s=$('rcSymptoms');if(s&&pattern.value)s.value=(s.value?s.value+'\n':'')+'통증 위치/패턴: '+pattern.value;};
  render();
  const gen=$('rcGenerate');
@@ -123,9 +124,8 @@ function install(){
   gen.addEventListener('click',()=>{
    const regionName=regions.find(x=>x[0]===region.value)?.[1]||region.value;
    const chosen=Array.from(list.querySelectorAll('[data-test-index]')).filter(x=>x.value!=='미실시');
-   if(!chosen.length)return;
    const records=chosen.map(x=>{const t=(tests[region.value]||[])[+x.dataset.testIndex];return regionName+' / '+t[0]+': '+x.value;});
-   const findings=$('rcFindings');if(findings){const prior=findings.value.trim();findings.value=(prior?prior+'\n':'')+'[스페셜 테스트 기록]\n'+records.join('\n');}
+   const findings=$('rcFindings');if(findings){const marker='[스페셜 테스트 기록]';const prior=findings.value.split(marker)[0].trim();findings.value=prior+(records.length?(prior?'\n':'')+marker+'\n'+records.join('\n'):'');}
   },true);
  }
 }
