@@ -33,11 +33,15 @@ const lunches=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,5,7,8,10,11,13,14,15,16,1
 const dinners=[9,13,15,7,14,12,18,16,5,17,8,19,6,10,11,15,9,14,7,13,18,16,5,17,8,19,6,10,11,12];
 let selectedDate=new Date(),viewMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1),currentPlan=null;
 function profile(){return (typeof memberPortalPayload!=='undefined'&&memberPortalPayload?.member)||{};}
+function activityKey(){const m=profile();return 'withai_member_activity_factor_'+String(m.id||m.phoneLast4||m.name||'member');}
 function calc(){
  const m=profile(),w=Number(m.weight),age=Number(m.age),h=Number(m.height);
  const bmr=(w&&age&&h)?10*w+6.25*h-5*age+(m.sex==='male'?5:-161):0;
- const factor=m.activityFactorReviewed?Number(m.activityFactor)||0:0,tdee=bmr&&factor?bmr*factor:0;
- return {m,w,bmr:Math.round(bmr),tdee:Math.round(tdee)};
+ let saved=0;try{saved=Number(localStorage.getItem(activityKey()))||0;}catch(e){}
+ const field=$('mealActivityFactor');
+ const factor=Number(field?.value)||saved||Number(m.activityFactor)||1.375;
+ const tdee=bmr&&factor?bmr*factor:0;
+ return {m,w,bmr:Math.round(bmr),factor,tdee:Math.round(tdee)};
 }
 function planKey(){const m=profile();return 'withai_month_meal_plan_'+String(m.id||m.phoneLast4||m.name||'member');}
 function mealData(index,calorieTarget){
@@ -47,8 +51,8 @@ function mealData(index,calorieTarget){
  return {name:dish.name,items,kcal:items.reduce((s,x)=>s+x.kcal,0),carbs:items.reduce((s,x)=>s+x.carbs,0),protein:items.reduce((s,x)=>s+x.protein,0),fat:items.reduce((s,x)=>s+x.fat,0)};
 }
 function makePlan(monthlyLoss){
- const {m,w,bmr,tdee}=calc();
- if(!bmr||!tdee)throw new Error('성별·나이·키·체중과 트레이너가 설정한 활동지수가 필요합니다. 회원 정보와 트레이너 상담 설정을 확인해 주세요.');
+ const {m,w,bmr,tdee,factor}=calc();
+ if(!bmr||!tdee||!w)throw new Error('회원 정보에서 성별·나이·키·체중을 먼저 입력해 주세요.');
  if(!Number.isFinite(monthlyLoss)||monthlyLoss<=0||monthlyLoss>10)throw new Error('월 감량 목표는 0.1~10kg 사이로 입력해 주세요.');
  const safeWeekly=w*.005,safeMonth=safeWeekly*4.345;
  const wantedDaily=monthlyLoss*7700/30,capDaily=Math.min(500,safeWeekly*7700/7);
@@ -61,7 +65,7 @@ function makePlan(monthlyLoss){
   const parts=[mealData(breakfasts[i%30],daily*.27),mealData(lunches[i%30],daily*.40),mealData(dinners[i%30],daily*.33)];
   meals[key]={date:key,parts,kcal:parts.reduce((s,x)=>s+x.kcal,0),protein:parts.reduce((s,x)=>s+x.protein,0),carbs:parts.reduce((s,x)=>s+x.carbs,0),fat:parts.reduce((s,x)=>s+x.fat,0)};
  }
- return {month:monthKey(start),monthlyLoss,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
+ return {month:monthKey(start),monthlyLoss,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,activityFactor:factor,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
 }
 function loadPlan(){try{const p=JSON.parse(localStorage.getItem(planKey())||'null');currentPlan=p&&p.month===monthKey(viewMonth)?p:null;}catch(e){currentPlan=null;}}
 function savePlan(){if(!currentPlan)return;localStorage.setItem(planKey(),JSON.stringify(currentPlan));}
@@ -84,11 +88,14 @@ function render(){
 }
 function showSetup(){
  const host=$('withAiMonthlyMealPlanner');if(!host)return;
- const {bmr,tdee,w,m}=calc();
- const ready=!!(bmr&&tdee&&w);
- host.innerHTML='<div class="member-panel"><div class="member-panel-title"><div><h2>한 달 맞춤 식단 플래너</h2><p>나의 기초대사량과 활동량을 기준으로 한 달 식단을 구성합니다.</p></div><span class="member-edit-tag">월간 계획</span></div><div class="meal-plan-stats"><div><small>기초대사량</small><b>'+(bmr?bmr+' kcal':'정보 필요')+'</b></div><div><small>TDEE</small><b>'+(tdee?tdee+' kcal':'활동지수 미설정')+'</b></div><div><small>현재 체중</small><b>'+(w?w+' kg':'정보 필요')+'</b></div></div>'+(ready?'':'<div class="member-preview">식단 생성을 위해 회원 정보의 성별·나이·키·체중을 입력하고, 담당 트레이너가 활동지수를 설정해야 합니다. 활동지수는 상담 후 검토된 값만 사용합니다.</div>')+'<div class="field"><label for="mealMonthlyLoss">이번 달 감량 목표 (kg)</label><input id="mealMonthlyLoss" type="number" min="0.1" max="10" step="0.1" value="1.5" '+(ready?'':'disabled')+'></div><p class="tiny">목표가 빠른 경우 무리하게 열량을 줄이지 않고, 체중의 주당 약 0.5%와 하루 최대 500kcal 적자를 상한으로 계획합니다.</p><div class="btnrow"><button type="button" class="btn primary" id="mealGenerate" '+(ready?'':'disabled')+'>한 달 식단 만들기</button></div></div>';
+ const {bmr,tdee,w,factor,m}=calc();
+ const baseReady=!!(bmr&&w&&Number(m.age)&&Number(m.height));
+ const ready=baseReady&&factor>=1.2&&factor<=2.0;
+ host.innerHTML='<div class="member-panel"><div class="member-panel-title"><div><h2>한 달 맞춤 식단 플래너</h2><p>회원 신체정보와 직접 입력한 활동지수를 기준으로 하루 필요 열량을 계산합니다.</p></div><span class="member-edit-tag">월간 계획</span></div><div class="meal-plan-stats"><div><small>기초대사량</small><b>'+(bmr?bmr+' kcal':'정보 필요')+'</b></div><div><small>활동지수</small><b>'+factor.toFixed(2)+'</b></div><div><small>하루 소비열량(TDEE)</small><b>'+(tdee?tdee+' kcal':'정보 필요')+'</b></div><div><small>현재 체중</small><b>'+(w?w+' kg':'정보 필요')+'</b></div></div>'+(baseReady?'':'<div class="member-preview">기초대사량과 하루 소비열량을 계산하려면 회원 정보에 성별·나이·키·체중이 필요합니다.</div>')+'<div class="field"><label for="mealActivityFactor">나의 활동지수 직접 입력 (1.20~2.00)</label><input id="mealActivityFactor" type="number" min="1.2" max="2" step="0.01" value="'+factor.toFixed(2)+'"><p class="tiny">참고: 1.20 거의 운동하지 않음 · 1.375 가벼운 활동 · 1.55 보통 활동 · 1.725 활동량 많음 · 1.90 매우 높은 활동량</p></div><div class="field"><label for="mealMonthlyLoss">이번 달 목표 감량 체중 (kg)</label><input id="mealMonthlyLoss" type="number" min="0.1" max="10" step="0.1" value="1.5"></div><p class="tiny">목표가 빠른 경우 무리하게 열량을 줄이지 않고, 체중의 주당 약 0.5%와 하루 최대 500kcal 적자를 상한으로 계획합니다.</p><div class="btnrow"><button type="button" class="btn primary" id="mealGenerate" '+(ready?'':'disabled')+'>한 달 식단 만들기</button></div></div>';
+ const updateStats=()=>{const c=calc(),ok=!!(c.bmr&&c.w&&Number(c.m.age)&&Number(c.m.height)&&c.factor>=1.2&&c.factor<=2);const stats=host.querySelector('.meal-plan-stats');if(stats)stats.innerHTML='<div><small>기초대사량</small><b>'+(c.bmr?c.bmr+' kcal':'정보 필요')+'</b></div><div><small>활동지수</small><b>'+c.factor.toFixed(2)+'</b></div><div><small>하루 소비열량(TDEE)</small><b>'+(c.tdee?c.tdee+' kcal':'정보 필요')+'</b></div><div><small>현재 체중</small><b>'+(c.w?c.w+' kg':'정보 필요')+'</b></div>';const btn=$('mealGenerate');if(btn)btn.disabled=!ok;};
+ $('mealActivityFactor')?.addEventListener('input',updateStats);
  $('mealGenerate')?.addEventListener('click',()=>{
-  try{const kg=Number($('mealMonthlyLoss').value);currentPlan=makePlan(kg);savePlan();selectedDate=new Date(viewMonth.getFullYear(),viewMonth.getMonth(),1);render();}
+  try{const kg=Number($('mealMonthlyLoss').value),activity=Number($('mealActivityFactor').value);if(!Number.isFinite(activity)||activity<1.2||activity>2)throw new Error('활동지수는 1.20~2.00 사이로 입력해 주세요.');localStorage.setItem(activityKey(),String(activity));currentPlan=makePlan(kg);savePlan();selectedDate=new Date(viewMonth.getFullYear(),viewMonth.getMonth(),1);render();}
   catch(e){alert(e.message||String(e));}
  });
 }
