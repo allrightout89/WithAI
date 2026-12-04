@@ -64,7 +64,14 @@ function makePlan(monthlyLoss){
  const meals={};
  for(let day=1;day<=days;day++){
   const d=new Date(start.getFullYear(),start.getMonth(),day),key=dateKey(d),i=day-1;
-  const parts=[mealData(breakfasts[i%30],daily*.27),mealData(lunches[i%30],daily*.40),mealData(dinners[i%30],daily*.33)];
+  // 감량 목표가 달라지면 칼로리·식품 중량뿐 아니라 메뉴 순환도 달라지도록 한다.
+  // 같은 목표로 재생성하면 같은 메뉴가 유지되고, 목표가 바뀌면 다른 조합이 선택된다.
+  const menuShift=((Math.round(monthlyLoss*5)%dishes.length)+dishes.length)%dishes.length;
+  const parts=[
+   mealData(breakfasts[(i+menuShift)%30],daily*.27),
+   mealData(lunches[(i+menuShift)%30],daily*.40),
+   mealData(dinners[(i+menuShift)%30],daily*.33)
+  ];
   meals[key]={date:key,parts,kcal:parts.reduce((s,x)=>s+x.kcal,0),protein:parts.reduce((s,x)=>s+x.protein,0),carbs:parts.reduce((s,x)=>s+x.carbs,0),fat:parts.reduce((s,x)=>s+x.fat,0)};
  }
  return {month:monthKey(start),monthlyLoss,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,activityFactor:factor,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
