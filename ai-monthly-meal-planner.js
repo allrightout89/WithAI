@@ -84,8 +84,9 @@ function render(){
 }
 function showSetup(){
  const host=$('withAiMonthlyMealPlanner');if(!host)return;
- const {bmr,tdee,w}=calc();
- host.innerHTML='<div class="member-panel"><h2>한 달 감량 목표 설정</h2><p class="tiny">현재 신체 정보와 트레이너가 설정한 활동지수 기준</p><div class="meal-plan-stats"><div><small>기초대사량</small><b>'+bmr+' kcal</b></div><div><small>TDEE</small><b>'+tdee+' kcal</b></div><div><small>현재 체중</small><b>'+w+' kg</b></div></div><div class="field"><label for="mealMonthlyLoss">이번 달 감량 목표 (kg)</label><input id="mealMonthlyLoss" type="number" min="0.1" max="10" step="0.1" value="1.5"></div><p class="tiny">목표가 빠른 경우 무리하게 열량을 줄이지 않고, 체중의 주당 약 0.5%와 하루 최대 500kcal 적자를 상한으로 계획합니다.</p><div class="btnrow"><button type="button" class="btn primary" id="mealGenerate">한 달 식단 만들기</button></div></div>';
+ const {bmr,tdee,w,m}=calc();
+ const ready=!!(bmr&&tdee&&w);
+ host.innerHTML='<div class="member-panel"><div class="member-panel-title"><div><h2>한 달 맞춤 식단 플래너</h2><p>나의 기초대사량과 활동량을 기준으로 한 달 식단을 구성합니다.</p></div><span class="member-edit-tag">월간 계획</span></div><div class="meal-plan-stats"><div><small>기초대사량</small><b>'+(bmr?bmr+' kcal':'정보 필요')+'</b></div><div><small>TDEE</small><b>'+(tdee?tdee+' kcal':'활동지수 미설정')+'</b></div><div><small>현재 체중</small><b>'+(w?w+' kg':'정보 필요')+'</b></div></div>'+(ready?'':'<div class="member-preview">식단 생성을 위해 회원 정보의 성별·나이·키·체중을 입력하고, 담당 트레이너가 활동지수를 설정해야 합니다. 활동지수는 상담 후 검토된 값만 사용합니다.</div>')+'<div class="field"><label for="mealMonthlyLoss">이번 달 감량 목표 (kg)</label><input id="mealMonthlyLoss" type="number" min="0.1" max="10" step="0.1" value="1.5" '+(ready?'':'disabled')+'></div><p class="tiny">목표가 빠른 경우 무리하게 열량을 줄이지 않고, 체중의 주당 약 0.5%와 하루 최대 500kcal 적자를 상한으로 계획합니다.</p><div class="btnrow"><button type="button" class="btn primary" id="mealGenerate" '+(ready?'':'disabled')+'>한 달 식단 만들기</button></div></div>';
  $('mealGenerate')?.addEventListener('click',()=>{
   try{const kg=Number($('mealMonthlyLoss').value);currentPlan=makePlan(kg);savePlan();selectedDate=new Date(viewMonth.getFullYear(),viewMonth.getMonth(),1);render();}
   catch(e){alert(e.message||String(e));}
@@ -97,13 +98,17 @@ function mount(){
  if(!host){host=document.createElement('div');host.id='withAiMonthlyMealPlanner';const panel=section.querySelector('.member-section-heading');if(panel)panel.insertAdjacentElement('afterend',host);}
  if(!host)return;
  const {bmr,tdee}=calc();
- if(!bmr||!tdee){render();return;}
- loadPlan();if(currentPlan)render();else showSetup();
+ loadPlan();
+ if(currentPlan){render();return;}
+ showSetup();
 }
 const css=document.createElement('style');css.textContent='.meal-plan-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.meal-plan-stats>div{background:#f4f6f8;border-radius:10px;padding:10px}.meal-plan-stats small{display:block;color:#718096;font-size:10px}.meal-plan-stats b{display:block;font-size:14px;margin-top:4px}.meal-cal-toolbar{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}.meal-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.meal-cal-week span{text-align:center;font-size:11px;color:#758092;padding:6px}.meal-cal-day{min-width:0;border:1px solid #e3e7ec;background:#fff;border-radius:8px;padding:7px 3px;text-align:center;cursor:pointer;color:#1c2632}.meal-cal-day.active{border:2px solid #1b2938;background:#f1f4f7}.meal-cal-day b,.meal-cal-day small{display:block}.meal-cal-day small{font-size:9px;color:#6d7886;margin-top:4px}.meal-cal-empty{min-height:53px}.meal-day-detail{margin-top:16px}.meal-day-card{border:1px solid #e6e9ee;border-radius:11px;padding:12px;margin:9px 0}.meal-day-card-head{display:flex;justify-content:space-between;gap:8px}.meal-day-card ul{list-style:none;padding:0;margin:9px 0 0}.meal-day-card li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0;border-top:1px solid #f0f2f4}.meal-day-card li span{white-space:nowrap;color:#6b7582}@media(max-width:600px){.meal-plan-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.meal-cal-day{padding:6px 1px}.meal-cal-day small{font-size:8px}}';document.head.appendChild(css);
 const oldRender=window.renderMemberPortal;
-if(typeof oldRender==='function')window.renderMemberPortal=function(payload){const result=oldRender.apply(this,arguments);setTimeout(mount,40);return result;};
-document.addEventListener('click',e=>{const tab=e.target.closest('[data-member-tab="nutrition"]');if(tab)setTimeout(mount,40);});
+if(typeof oldRender==='function')window.renderMemberPortal=function(payload){const result=oldRender.apply(this,arguments);setTimeout(mount,80);return result;};
+const oldSwitch=window.switchMemberTab;
+if(typeof oldSwitch==='function')window.switchMemberTab=function(tab){const result=oldSwitch.apply(this,arguments);if(tab==='nutrition')setTimeout(mount,80);return result;};
+document.addEventListener('click',e=>{const tab=e.target.closest('[data-member-tab="nutrition"]');if(tab)setTimeout(mount,100);});
 window.addEventListener('withai:member-portal-ready',mount);
-setTimeout(mount,500);
+document.addEventListener('DOMContentLoaded',mount);
+setTimeout(mount,700);
 })();
