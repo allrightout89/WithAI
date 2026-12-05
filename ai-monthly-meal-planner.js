@@ -52,7 +52,7 @@ function mealData(index,calorieTarget){
  const factor=target/Math.max(1,base);
  const makeItem=(x,grams)=>{const scale=grams/100;return {name:x[0],grams,kcal:round(scale*(x[2]*4+x[3]*4+x[4]*9)),carbs:round(scale*x[2]),protein:round(scale*x[3]),fat:round(scale*x[4])};};
  let items=dish.items.map(x=>makeItem(x,Math.max(1,Math.round(x[1]*factor))));
- const adjustIndex=dish.items.reduce((best,x,i)=>((x[2]*4+x[3]*4+x[4]*9)>(dish.items[best][2]*4+dish.items[best][3]*4+dish.items[best][4]*9)?i:best),0);
+ const adjustIndex=dish.items.reduce((best,x,i)=>((x[2]*4+x[3]*4+x[4]*9)>0&&(x[2]*4+x[3]*4+x[4]*9)<(dish.items[best][2]*4+dish.items[best][3]*4+dish.items[best][4]*9)?i:best),0);
  let total=items.reduce((s,x)=>s+x.kcal,0),bestDiff=Math.abs(target-total),bestGrams=items[adjustIndex].grams;
  for(let step=0;step<3000&&total!==target;step++){
   const nextGrams=items[adjustIndex].grams+(total<target?1:-1);if(nextGrams<1)break;
