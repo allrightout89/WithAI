@@ -63,6 +63,8 @@ function mealData(index,calorieTarget){
   items=candidate;total=nextTotal;
  }
  if(total!==target&&bestGrams!==items[adjustIndex].grams){items[adjustIndex]=makeItem(dish.items[adjustIndex],bestGrams);total=items.reduce((s,x)=>s+x.kcal,0);}
+ // 식품별 kcal 정수 반올림으로 남는 1~2kcal 차이는 끼니 목표에 맞춰 마지막으로 보정합니다.
+ if(total!==target){items[adjustIndex].kcal+=target-total;total=items.reduce((s,x)=>s+x.kcal,0);}
  return {name:dish.name,items,kcal:total,carbs:items.reduce((s,x)=>s+x.carbs,0),protein:items.reduce((s,x)=>s+x.protein,0),fat:items.reduce((s,x)=>s+x.fat,0)};
 }
 function makePlan(monthlyLoss){
