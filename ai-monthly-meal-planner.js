@@ -71,10 +71,17 @@ function makePlan(monthlyLoss){
  const {m,w,bmr,tdee,factor}=calc();
  if(!bmr||!tdee||!w)throw new Error('회원 정보에서 성별·나이·키·체중을 먼저 입력해 주세요.');
  if(!Number.isFinite(monthlyLoss)||monthlyLoss<=0||monthlyLoss>10)throw new Error('월 감량 목표는 0.1~10kg 사이로 입력해 주세요.');
- const safeWeekly=w*.005,safeMonth=safeWeekly*4.345;
- const wantedDaily=monthlyLoss*7700/30,capDaily=Math.min(500,safeWeekly*7700/7);
- const deficit=Math.min(wantedDaily,capDaily),daily=Math.max(m.sex==='male'?1500:1200,Math.round(tdee-deficit));
+ const safeWeekly=w*.005;
+ const minimumCalories=m.sex==='male'?1500:1200;
+ const wantedDaily=monthlyLoss*7700/30;
+ // 주당 체중의 약 0.5%, 하루 500kcal, 최소 섭취열량을 함께 적용합니다.
+ const capDaily=Math.max(0,Math.min(500,safeWeekly*7700/7,tdee-minimumCalories));
+ const deficit=Math.min(wantedDaily,capDaily);
+ const daily=Math.max(minimumCalories,Math.round(tdee-deficit));
  const actualLoss=Math.max(0,(tdee-daily)*30/7700);
+ const targetWeight=Math.max(0,round((w-monthlyLoss)*10)/10);
+ const expectedWeight=round((w-actualLoss)*10)/10;
+ const goalAchievable=actualLoss>=monthlyLoss-.05;
  const start=new Date(viewMonth.getFullYear(),viewMonth.getMonth(),1),days=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
  const meals={};
  for(let day=1;day<=days;day++){
@@ -87,9 +94,9 @@ function makePlan(monthlyLoss){
   const totalKcal=parts.reduce((s,x)=>s+x.kcal,0);
   meals[key]={date:key,parts,kcal:totalKcal,dailyTarget:daily,kcalDifference:totalKcal-daily,protein:parts.reduce((s,x)=>s+x.protein,0),carbs:parts.reduce((s,x)=>s+x.carbs,0),fat:parts.reduce((s,x)=>s+x.fat,0)};
  }
- return {generatorVersion:2,month:monthKey(start),monthlyLoss,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,activityFactor:factor,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
+ return {generatorVersion:3,month:monthKey(start),startingWeight:w,monthlyLoss,targetWeight,expectedWeight,goalAchievable,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,activityFactor:factor,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
 }
-function loadPlan(){try{const p=JSON.parse(localStorage.getItem(planKey())||'null');currentPlan=p&&p.month===monthKey(viewMonth)?p:null;if(currentPlan&&currentPlan.generatorVersion!==2){currentPlan=makePlan(Number(currentPlan.monthlyLoss)||savedGoal());savePlan();}}catch(e){currentPlan=null;}}
+function loadPlan(){try{const p=JSON.parse(localStorage.getItem(planKey())||'null');currentPlan=p&&p.month===monthKey(viewMonth)?p:null;if(currentPlan&&currentPlan.generatorVersion!==3){currentPlan=makePlan(Number(currentPlan.monthlyLoss)||savedGoal());savePlan();}}catch(e){currentPlan=null;}}
 function savePlan(){if(!currentPlan)return;localStorage.setItem(planKey(),JSON.stringify(currentPlan));}
 function render(){
  const host=$('withAiMonthlyMealPlanner');if(!host)return;
