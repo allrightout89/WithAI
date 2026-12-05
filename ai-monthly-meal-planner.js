@@ -47,9 +47,16 @@ function planKey(){const m=profile();return 'withai_month_meal_plan_'+String(m.i
 function goalKey(){const m=profile();return 'withai_monthly_loss_goal_'+String(m.id||m.phoneLast4||m.name||'member');}
 function savedGoal(){try{return Number(localStorage.getItem(goalKey()))||Number(currentPlan?.monthlyLoss)||1.5;}catch(e){return Number(currentPlan?.monthlyLoss)||1.5;}}
 function mealData(index,calorieTarget){
- const dish=dishes[index%dishes.length],base=dish.items.reduce((s,x)=>s+x[1]/100*(x[2]*4+x[3]*4+x[4]*9),0);
- const factor=Math.max(.72,Math.min(1.35,calorieTarget/Math.max(1,base)));
- const items=dish.items.map(x=>({name:x[0],grams:Math.max(1,Math.round(x[1]*factor/5)*5),kcal:round(x[1]*factor/100*(x[2]*4+x[3]*4+x[4]*9)),carbs:round(x[1]*factor/100*x[2]),protein:round(x[1]*factor/100*x[3]),fat:round(x[1]*factor/100*x[4])}));
+ const dish=dishes[index%dishes.length];
+ const base=dish.items.reduce((s,x)=>s+x[1]/100*(x[2]*4+x[3]*4+x[4]*9),0);
+ // 목표 열량을 끼니별 배분값에 맞추며, 기존 0.72~1.35 제한으로
+ // 목표 열량과 실제 식단 열량이 어긋나던 문제를 제거합니다.
+ const factor=Math.max(.25,calorieTarget/Math.max(1,base));
+ const items=dish.items.map(x=>{
+  const grams=Math.max(5,Math.round(x[1]*factor/5)*5);
+  const scale=grams/100;
+  return {name:x[0],grams,kcal:round(scale*(x[2]*4+x[3]*4+x[4]*9)),carbs:round(scale*x[2]),protein:round(scale*x[3]),fat:round(scale*x[4])};
+ });
  return {name:dish.name,items,kcal:items.reduce((s,x)=>s+x.kcal,0),carbs:items.reduce((s,x)=>s+x.carbs,0),protein:items.reduce((s,x)=>s+x.protein,0),fat:items.reduce((s,x)=>s+x.fat,0)};
 }
 function makePlan(monthlyLoss){
