@@ -855,7 +855,24 @@ function closeReportPreview(){const modal=document.getElementById('reportPreview
 function saveReportPdf(){
  const id=document.getElementById('rSelect')?.value;
  if(!id||!db.sessions.some(x=>x.id===id)){msg('PDF로 저장할 레슨 리포트를 먼저 선택하세요.');return;}
- closeReportPreview();renderReport();window.print();
+ renderReport();
+ const area=document.getElementById('reportArea');
+ if(!area||!area.innerHTML.trim()||area.querySelector('.empty')){msg('인쇄할 레슨 리포트 내용이 없습니다.');return;}
+ // 앱 전체 화면의 숨김 섹션/모달 상태에 영향을 받지 않도록 리포트 전용 인쇄 창을 만듭니다.
+ const printWindow=window.open('','_blank','width=1000,height=800');
+ if(!printWindow){msg('인쇄 창이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 눌러주세요.');return;}
+ const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(x=>x.outerHTML).join('\\n');
+ const base=document.querySelector('base')?.href||location.href;
+ const reportHtml=area.innerHTML;
+ printWindow.document.open();
+ printWindow.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+esc(base)+'"><title>레슨 리포트</title>'+styles+'<style>html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}.print-report{display:block!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:24px!important;box-sizing:border-box!important}.print-report table{width:100%;border-collapse:collapse;page-break-inside:auto}.print-report tr{break-inside:avoid;page-break-inside:avoid}.print-report th,.print-report td{border:1px solid #cbd1d8;padding:8px;text-align:left;font-size:12px}.print-report .highlight{break-inside:avoid;page-break-inside:avoid}@page{size:A4;margin:14mm}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><main class="print-report">'+reportHtml+'</main></body></html>');
+ printWindow.document.close();
+ closeReportPreview();
+ let printed=false;
+ const doPrint=()=>{if(printed)return;printed=true;printWindow.focus();printWindow.print();};
+ printWindow.addEventListener('load',()=>setTimeout(doPrint,350),{once:true});
+ setTimeout(doPrint,1200);
+ printWindow.addEventListener('afterprint',()=>printWindow.close(),{once:true});
 }
 function renderHistory(){
  let id=document.getElementById('hMember')?.value,box=document.getElementById('historyContent');
