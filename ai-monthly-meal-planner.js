@@ -47,17 +47,23 @@ function planKey(){const m=profile();return 'withai_month_meal_plan_'+String(m.i
 function goalKey(){const m=profile();return 'withai_monthly_loss_goal_'+String(m.id||m.phoneLast4||m.name||'member');}
 function savedGoal(){try{return Number(localStorage.getItem(goalKey()))||Number(currentPlan?.monthlyLoss)||1.5;}catch(e){return Number(currentPlan?.monthlyLoss)||1.5;}}
 function mealData(index,calorieTarget){
- const dish=dishes[index%dishes.length];
+ const dish=dishes[index%dishes.length],target=Math.max(1,Math.round(calorieTarget));
  const base=dish.items.reduce((s,x)=>s+x[1]/100*(x[2]*4+x[3]*4+x[4]*9),0);
- // 목표 열량을 끼니별 배분값에 맞추며, 기존 0.72~1.35 제한으로
- // 목표 열량과 실제 식단 열량이 어긋나던 문제를 제거합니다.
- const factor=Math.max(.25,calorieTarget/Math.max(1,base));
- const items=dish.items.map(x=>{
-  const grams=Math.max(5,Math.round(x[1]*factor/5)*5);
-  const scale=grams/100;
-  return {name:x[0],grams,kcal:round(scale*(x[2]*4+x[3]*4+x[4]*9)),carbs:round(scale*x[2]),protein:round(scale*x[3]),fat:round(scale*x[4])};
- });
- return {name:dish.name,items,kcal:items.reduce((s,x)=>s+x.kcal,0),carbs:items.reduce((s,x)=>s+x.carbs,0),protein:items.reduce((s,x)=>s+x.protein,0),fat:items.reduce((s,x)=>s+x.fat,0)};
+ const factor=target/Math.max(1,base);
+ const makeItem=(x,grams)=>{const scale=grams/100;return {name:x[0],grams,kcal:round(scale*(x[2]*4+x[3]*4+x[4]*9)),carbs:round(scale*x[2]),protein:round(scale*x[3]),fat:round(scale*x[4])};};
+ let items=dish.items.map(x=>makeItem(x,Math.max(1,Math.round(x[1]*factor))));
+ const adjustIndex=dish.items.reduce((best,x,i)=>((x[2]*4+x[3]*4+x[4]*9)>(dish.items[best][2]*4+dish.items[best][3]*4+dish.items[best][4]*9)?i:best),0);
+ let total=items.reduce((s,x)=>s+x.kcal,0),bestDiff=Math.abs(target-total),bestGrams=items[adjustIndex].grams;
+ for(let step=0;step<3000&&total!==target;step++){
+  const nextGrams=items[adjustIndex].grams+(total<target?1:-1);if(nextGrams<1)break;
+  const candidate=items.slice();candidate[adjustIndex]=makeItem(dish.items[adjustIndex],nextGrams);
+  const nextTotal=candidate.reduce((s,x)=>s+x.kcal,0),diff=Math.abs(target-nextTotal);
+  if(diff<bestDiff){bestDiff=diff;bestGrams=nextGrams;}
+  if((total<target&&nextTotal>target)||(total>target&&nextTotal<target))break;
+  items=candidate;total=nextTotal;
+ }
+ if(total!==target&&bestGrams!==items[adjustIndex].grams){items[adjustIndex]=makeItem(dish.items[adjustIndex],bestGrams);total=items.reduce((s,x)=>s+x.kcal,0);}
+ return {name:dish.name,items,kcal:total,carbs:items.reduce((s,x)=>s+x.carbs,0),protein:items.reduce((s,x)=>s+x.protein,0),fat:items.reduce((s,x)=>s+x.fat,0)};
 }
 function makePlan(monthlyLoss){
  const {m,w,bmr,tdee,factor}=calc();
@@ -74,16 +80,14 @@ function makePlan(monthlyLoss){
   // 감량 목표가 달라지면 칼로리·식품 중량뿐 아니라 메뉴 순환도 달라지도록 한다.
   // 같은 목표로 재생성하면 같은 메뉴가 유지되고, 목표가 바뀌면 다른 조합이 선택된다.
   const menuShift=((Math.round(monthlyLoss*5)%dishes.length)+dishes.length)%dishes.length;
-  const parts=[
-   mealData(breakfasts[(i+menuShift)%30],daily*.27),
-   mealData(lunches[(i+menuShift)%30],daily*.40),
-   mealData(dinners[(i+menuShift)%30],daily*.33)
-  ];
-  meals[key]={date:key,parts,kcal:parts.reduce((s,x)=>s+x.kcal,0),protein:parts.reduce((s,x)=>s+x.protein,0),carbs:parts.reduce((s,x)=>s+x.carbs,0),fat:parts.reduce((s,x)=>s+x.fat,0)};
+  const breakfastTarget=Math.round(daily*.27),lunchTarget=Math.round(daily*.40),dinnerTarget=daily-breakfastTarget-lunchTarget;
+  const parts=[mealData(breakfasts[(i+menuShift)%30],breakfastTarget),mealData(lunches[(i+menuShift)%30],lunchTarget),mealData(dinners[(i+menuShift)%30],dinnerTarget)];
+  const totalKcal=parts.reduce((s,x)=>s+x.kcal,0);
+  meals[key]={date:key,parts,kcal:totalKcal,dailyTarget:daily,kcalDifference:totalKcal-daily,protein:parts.reduce((s,x)=>s+x.protein,0),carbs:parts.reduce((s,x)=>s+x.carbs,0),fat:parts.reduce((s,x)=>s+x.fat,0)};
  }
- return {month:monthKey(start),monthlyLoss,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,activityFactor:factor,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
+ return {generatorVersion:2,month:monthKey(start),monthlyLoss,actualLoss:round(actualLoss*10)/10,dailyKcal:daily,bmr,tdee,activityFactor:factor,deficit:round(tdee-daily),meals,createdAt:new Date().toISOString(),storage:'local'};
 }
-function loadPlan(){try{const p=JSON.parse(localStorage.getItem(planKey())||'null');currentPlan=p&&p.month===monthKey(viewMonth)?p:null;}catch(e){currentPlan=null;}}
+function loadPlan(){try{const p=JSON.parse(localStorage.getItem(planKey())||'null');currentPlan=p&&p.month===monthKey(viewMonth)?p:null;if(currentPlan&&currentPlan.generatorVersion!==2){currentPlan=makePlan(Number(currentPlan.monthlyLoss)||savedGoal());savePlan();}}catch(e){currentPlan=null;}}
 function savePlan(){if(!currentPlan)return;localStorage.setItem(planKey(),JSON.stringify(currentPlan));}
 function render(){
  const host=$('withAiMonthlyMealPlanner');if(!host)return;
