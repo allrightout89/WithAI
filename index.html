@@ -852,47 +852,66 @@ function openReportPreview(){
  content.innerHTML=area.innerHTML;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('report-preview-open');
 }
 function closeReportPreview(){const modal=document.getElementById('reportPreviewModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}document.body.classList.remove('report-preview-open');}
-function saveReportPdf(){
+async function saveReportPdf(){
  const id=document.getElementById('rSelect')?.value;
  if(!id||!db.sessions.some(x=>x.id===id)){msg('PDF로 저장할 레슨 리포트를 먼저 선택하세요.');return;}
  renderReport();
  const area=document.getElementById('reportArea');
- if(!area||!area.innerHTML.trim()||area.querySelector('.empty')){msg('인쇄할 레슨 리포트 내용이 없습니다.');return;}
- // 앱의 숨김 섹션 및 전역 인쇄 CSS를 복사하지 않고, 리포트 내용만 독립 문서로 출력합니다.
- const reportHtml=area.innerHTML;
- const printWindow=window.open('','_blank','width=1000,height=850');
- if(!printWindow){msg('인쇄 창이 차단되었습니다. 주소창 오른쪽의 팝업 차단을 해제하고 다시 시도해 주세요.');return;}
- const printStyles=`
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#fff!important;color:#171717!important;font-family:Arial,'Malgun Gothic',sans-serif;font-size:13px;line-height:1.6}
-  body{padding:24px}
-  .print-report{display:block!important;visibility:visible!important;width:100%;max-width:900px;margin:0 auto;background:#fff}
-  .reporthead{text-align:center;border-bottom:3px solid #d9c45a;padding:0 0 15px;margin:0 0 18px}
-  h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:18px 0 10px}h3{font-size:15px;margin:18px 0 8px}
-  .tiny{font-size:11px;color:#555}
-  .highlight{background:#f7f7f2;border:1px solid #e5e2d5;border-radius:8px;padding:12px;margin:10px 0;line-height:1.7;break-inside:avoid;page-break-inside:avoid}
-  table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
-  th,td{border:1px solid #cbd1d8;padding:8px;text-align:left;vertical-align:top;font-size:12px;overflow-wrap:anywhere}
-  th{background:#f1f3f5;font-weight:700}
-  tr{break-inside:avoid;page-break-inside:avoid}
-  a{color:#174ea6;text-decoration:underline;overflow-wrap:anywhere}
-  @page{size:A4;margin:14mm}
-  @media print{html,body{padding:0!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.print-report{max-width:none}}
- `;
- printWindow.document.open();
- printWindow.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레슨 리포트 PDF 저장</title><style>'+printStyles+'</style></head><body><main class="print-report">'+reportHtml+'</main></body></html>');
- printWindow.document.close();
- closeReportPreview();
- let printed=false;
- const doPrint=()=>{
-  if(printed||printWindow.closed)return;
-  printed=true;
-  printWindow.focus();
-  printWindow.print();
- };
- // 새 문서의 레이아웃이 완성된 뒤 인쇄 대화상자를 엽니다.
- printWindow.onload=()=>printWindow.requestAnimationFrame(()=>printWindow.requestAnimationFrame(doPrint));
- setTimeout(doPrint,1800);
+ if(!area||!area.innerHTML.trim()||area.querySelector('.empty')){msg('저장할 레슨 리포트 내용이 없습니다.');return;}
+ const session=db.sessions.find(x=>x.id===id);
+ const client=member(session.memberId)||{name:'회원'};
+ const safeName=String(client.name||'회원').replace(/[\\\\/:*?"<>|]/g,'_');
+ const date=String(session.date||new Date().toISOString().slice(0,10)).replace(/[^0-9-]/g,'');
+ const fileName='레슨리포트_'+safeName+'_'+date+'.pdf';
+ let stage=null;
+ try{
+  if(typeof window.html2pdf!=='function'){
+   msg('PDF 저장 기능을 불러오는 중입니다. 잠시만 기다려 주세요.');
+   await new Promise((resolve,reject)=>{
+    const old=document.querySelector('script[data-withai-pdf]');
+    if(old){old.addEventListener('load',resolve,{once:true});old.addEventListener('error',()=>reject(new Error('PDF 라이브러리 로드 실패')),{once:true});return;}
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    script.async=true;script.dataset.withaiPdf='1';
+    script.onload=resolve;script.onerror=()=>reject(new Error('PDF 라이브러리 로드 실패'));
+    document.head.appendChild(script);
+   });
+  }
+  if(typeof window.html2pdf!=='function')throw new Error('PDF 생성 도구를 사용할 수 없습니다.');
+  stage=document.createElement('div');
+  stage.style.cssText='position:fixed;left:-12000px;top:0;width:794px;background:#fff;color:#171717;z-index:-1;';
+  const style=document.createElement('style');
+  style.textContent=`
+   .withai-pdf-content{width:794px;padding:38px;background:#fff;color:#171717;font-family:Arial,'Malgun Gothic',sans-serif;font-size:13px;line-height:1.6;box-sizing:border-box}
+   .withai-pdf-content *{box-sizing:border-box}
+   .withai-pdf-content .reporthead{text-align:center;border-bottom:3px solid #d9c45a;padding-bottom:15px;margin-bottom:18px}
+   .withai-pdf-content h1{font-size:24px;margin:8px 0}.withai-pdf-content h2{font-size:18px;margin:18px 0 10px}.withai-pdf-content h3{font-size:15px;margin:18px 0 8px}
+   .withai-pdf-content .tiny{font-size:11px;color:#555}
+   .withai-pdf-content .highlight{background:#f7f7f2;border:1px solid #e5e2d5;border-radius:8px;padding:12px;margin:10px 0;line-height:1.7}
+   .withai-pdf-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+   .withai-pdf-content th,.withai-pdf-content td{border:1px solid #cbd1d8;padding:8px;text-align:left;vertical-align:top;font-size:12px;overflow-wrap:anywhere}
+   .withai-pdf-content th{background:#f1f3f5;font-weight:700}
+   .withai-pdf-content a{color:#174ea6;text-decoration:underline;overflow-wrap:anywhere}
+  `;
+  const content=document.createElement('div');
+  content.className='withai-pdf-content';
+  content.innerHTML=area.innerHTML;
+  stage.appendChild(style);stage.appendChild(content);document.body.appendChild(stage);
+  await window.html2pdf().set({
+   margin:[10,10,10,10],
+   filename:fileName,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+   pagebreak:{mode:['css','legacy'],avoid:['tr','.highlight','.reporthead']}
+  }).from(content).save();
+  msg('PDF 파일을 다운로드했습니다. 브라우저의 다운로드 폴더를 확인해 주세요.');
+ }catch(error){
+  console.error('WithAi PDF export failed:',error);
+  msg('PDF 생성에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. ('+(error?.message||'오류')+')');
+ }finally{
+  if(stage?.parentNode)stage.parentNode.removeChild(stage);
+ }
 }
 
 function renderHistory(){
