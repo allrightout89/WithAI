@@ -116,9 +116,12 @@ function render() {
   const goal = selectGoal();
   const m = memberPortalPayload.member || {};
   const recent = recentParts();
-  const candidates = mainByGoal[goal] || mainByGoal['체중 감량'];
-  const chosen = candidates.filter(n => !recent.includes(partForExercise(n))).slice(0,3);
-  const main = chosen.length ? chosen : candidates.slice(0,3);
+  const candidates = [...new Set(mainByGoal[goal] || mainByGoal['체중 감량'])];
+  const main = candidates.filter(n => !recent.includes(partForExercise(n))).slice(0,5);
+  for (const name of candidates) {
+    if (main.length >= 5) break;
+    if (!main.includes(name)) main.push(name);
+  }
   const stretchParts = [...new Set(main.map(partForExercise).filter(x => stretchLibrary[x]))];
   const stretches = stretchParts.flatMap(x => stretchLibrary[x].map(y=>({part:x,name:y[0],how:y[1]}))).slice(0,6);
   const cardio = cardioLibrary[goal] || cardioLibrary['체중 감량'];
