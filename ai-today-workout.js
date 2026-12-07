@@ -61,6 +61,47 @@ const mainByGoal = {
   '통증 관리': ['글루트 브리지','데드버그','시티드 로우']
 };
 const dailyCore = ['데드버그','플랭크'];
+let recommendationPoolCache = Object.create(null);
+function shuffled(items) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+function getMainSelection(goal, focus, recent, refresh = false) {
+  const key = goal + '::' + focus;
+  if (refresh) delete recommendationPoolCache[key];
+  if (recommendationPoolCache[key]) return recommendationPoolCache[key];
+  let candidates;
+  if (goal === '근력 향상') {
+    const guides = typeof getMemberExerciseGuides === 'function' ? getMemberExerciseGuides() : [];
+    const preferred = mainByGoal['근력 향상'][focus] || mainByGoal['근력 향상']['하체'];
+    const available = guides.filter(x => x.part === focus).map(x => x.name);
+    candidates = [...new Set([...preferred.filter(n => available.includes(n)), ...available])];
+  } else {
+    candidates = [...new Set(mainByGoal[goal] || mainByGoal['체중 감량'])];
+  }
+  const rested = candidates.filter(n => !recent.includes(partForExercise(n)));
+  const pool = rested.length >= 4 ? rested : candidates;
+  const mixed = shuffled(pool);
+  const count = Math.min(mixed.length, mixed.length >= 5 ? (Math.random() < 0.5 ? 4 : 5) : 4);
+  const selected = mixed.slice(0, count);
+  recommendationPoolCache[key] = selected;
+  return selected;
+}
+function exerciseRecommendation(name, focus) {
+  const guides = typeof getMemberExerciseGuides === 'function' ? getMemberExerciseGuides() : [];
+  const item = guides.find(x => x.name === name);
+  const purpose = String(item?.purpose || '').trim();
+  const part = item?.part || focus || partForExercise(name);
+  const reason = `오늘 선택한 ${part} 부위의 근육과 움직임을 직접 훈련하는 동작이며, 다른 각도·저항 방식의 운동과 조합해 부위 전체를 균형 있게 자극하도록 선정했습니다.`;
+  const expected = purpose
+    ? `${purpose} 반복 수행과 점진적인 부하 조절을 통해 해당 근육의 근력·근육량 및 동작 조절 능력 향상을 기대할 수 있습니다.`
+    : `${part} 부위의 근력과 근지구력, 해당 관절 움직임을 조절하는 능력 향상에 도움을 줄 수 있습니다.`;
+  return {part, reason, expected};
+}
 const goalDetails = {
   '체중 감량': {
     title:'전신 근육 사용과 지속 가능한 에너지 소비',
@@ -142,20 +183,8 @@ function render() {
   const m = memberPortalPayload.member || {};
   const focus = $('todayWorkoutFocus')?.value || '하체';
   const recent = recentParts();
-  let candidates;
-  if (goal === '근력 향상') {
-    const guides = typeof getMemberExerciseGuides === 'function' ? getMemberExerciseGuides() : [];
-    const preferred = mainByGoal['근력 향상'][focus] || mainByGoal['근력 향상']['하체'];
-    const available = guides.filter(x => x.part === focus).map(x => x.name);
-    candidates = [...new Set([...preferred.filter(n => available.includes(n)), ...available])];
-  } else {
-    candidates = [...new Set(mainByGoal[goal] || mainByGoal['체중 감량'])];
-  }
-  let main = candidates.filter(n => !recent.includes(partForExercise(n))).slice(0,5);
-  for (const name of candidates) {
-    if (main.length >= 5) break;
-    if (!main.includes(name)) main.push(name);
-  }
+  const main = getMainSelection(goal, focus, recent, window.__withaiRefreshWorkout === true);
+  window.__withaiRefreshWorkout = false;
   const coreExercises = dailyCore;
   const stretchParts = [...new Set([...main.map(partForExercise), '복근'].filter(x => stretchLibrary[x]))];
   const stretches = stretchParts.flatMap(x => stretchLibrary[x].map(y=>({part:x,name:y[0],how:y[1]}))).slice(0,8);
@@ -171,7 +200,9 @@ function render() {
       <p class="tiny">각 동작은 반동 없이 편안한 범위에서 진행하세요. 스트레칭으로 통증을 참거나 강하게 밀어붙이지 않습니다.</p>
       ${stretches.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x.name)}</b><span>${esc(x.part)} · 방법 보기</span></summary>${stepsMarkup(x.how)}</details>`).join('')}
       <h3>2. 오늘의 메인 웨이트</h3>
-      ${main.map((n,i)=>`<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>3세트 · 8~12회 권장 시작점</span></div>${stepsMarkup(movementHowto(n))}<button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`).join('')}
+      ${goal==='근력 향상'?'<p class="tiny">'+esc(focus)+' 부위 운동 중 매번 다른 조합으로 4~5가지를 추천합니다. 아래 버튼으로 새 구성을 다시 받을 수 있습니다.</p>':''}
+      ${goal==='근력 향상'?'<button type="button" class="btn btn-secondary" id="refreshTodayWorkout">다른 운동 조합 추천받기</button>':''}
+      ${main.map((n,i)=>{const info=exerciseRecommendation(n,focus);return `<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>3세트 · 8~12회 권장 시작점</span></div><div class="workout-plan-note"><p><b>추천 이유</b> · ${esc(info.reason)}</p><p><b>기대되는 향상</b> · ${esc(info.expected)}</p></div><b>수행 방법</b>${stepsMarkup(movementHowto(n))}<button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`}).join('')}
       <h3>3. 매일의 복부·코어 운동</h3>
       <p class="tiny">복부 운동은 매일 짧고 가볍게 구성합니다. 근육통이 심하거나 허리·복부 통증이 있으면 휴식하거나 통증 없는 범위로 낮추세요.</p>
       ${coreExercises.map((n,i)=>`<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>2세트 · 8~12회 또는 15~25초</span></div>${stepsMarkup(movementHowto(n))}<button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`).join('')}
@@ -179,8 +210,9 @@ function render() {
       ${cardio.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x[0])}</b><span>방법 보기</span></summary>${stepsMarkup(x[1])}</details>`).join('')}
       <div class="workout-plan-note"><b>운동 강도 조절</b><p>제시된 세트·횟수는 시작 예시입니다. 최근 수행 기록과 당일 컨디션에 따라 중량·횟수·휴식시간을 조절하세요. 통증 관리 목적은 진단이나 치료를 대신하지 않으며, 새롭거나 심한 통증·저림·근력 저하가 있으면 운동을 중단하고 의료 전문가의 평가를 받으세요.</p></div>
     </div>`;
-  $('todayWorkoutGoal')?.addEventListener('change',render);
+  $('todayWorkoutGoal')?.addEventListener('change',()=>{recommendationPoolCache=Object.create(null);render();});
   $('todayWorkoutFocus')?.addEventListener('change',render);
+  $('refreshTodayWorkout')?.addEventListener('click',()=>{const key=goal+'::'+focus;delete recommendationPoolCache[key];render();});
   host.querySelectorAll('[data-start-exercise]').forEach(b=>b.addEventListener('click',()=>startExercise(b.dataset.startExercise)));
 }
 function mount() {
