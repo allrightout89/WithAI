@@ -92,13 +92,13 @@ function movementHowto(name) {
 }
 function stepsMarkup(value) {
   const raw = String(value || '').replaceAll(String.fromCharCode(13), '').trim();
-  let lines = raw.split(/(?=\\d+[.)、]\\s*)/)
-    .map(line => line.trim().replace(/^\\d+[.)、]\\s*/, ''))
+  let lines = raw.split(/(?=\d+[.)、]\s*)/)
+    .map(line => line.trim().replace(/^\d+[.)、]\s*/, ''))
     .filter(Boolean);
   if (lines.length <= 1) {
     lines = raw.split(String.fromCharCode(10))
-      .flatMap(line => line.split(/(?<=[.!?])\\s+/))
-      .map(line => line.trim().replace(/^\\d+[.)、]\\s*/, ''))
+      .flatMap(line => line.split(/(?<=[.!?])\s+/))
+      .map(line => line.trim().replace(/^\d+[.)、]\s*/, ''))
       .filter(Boolean);
   }
   return '<ol class="workout-steps">' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>';
