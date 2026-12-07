@@ -52,7 +52,7 @@ const cardioLibrary = {
 const mainByGoal = {
   '체중 감량': ['레그 프레스','랫풀다운','체스트 프레스','시티드 로우','고블릿 스쿼트','글루트 브리지'],
   '근력 향상': ['스쿼트','데드리프트','벤치 프레스','랫풀다운','루마니안 데드리프트','시티드 로우'],
-  '통증 관리': ['글루트 브리지','버드독','데드버그','밴드 외회전','케이블 로우']
+  '통증 관리': ['글루트 브리지','글루트 브리지','데드버그','시티드 로우','시티드 로우']
 };
 const partForExercise = name => {
   const guides = typeof getMemberExerciseGuides === 'function' ? getMemberExerciseGuides() : [];
