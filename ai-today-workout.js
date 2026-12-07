@@ -59,13 +59,13 @@ const partForExercise = name => {
   return guides.find(x => x.name === name)?.part || '전신';
 };
 function recentParts() {
-  const p = window.memberPortalPayload || {};
+  const p = typeof memberPortalPayload !== 'undefined' ? memberPortalPayload : {};
   const rows = [...(p.memberExercises || []), ...(p.sessions || [])].filter(x => x && x.date).sort((a,b) => String(b.date).localeCompare(String(a.date)));
   const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-2);
   return rows.filter(x => new Date(String(x.date).slice(0,10)+'T23:59:59') >= cutoff).map(x => x.part || '').filter(Boolean);
 }
 function selectGoal() {
-  const m = window.memberPortalPayload?.member || {};
+  const m = (typeof memberPortalPayload !== 'undefined' ? memberPortalPayload : {})?.member || {};
   const stored = $('todayWorkoutGoal')?.value;
   const goal = stored || m.goal || '체중 감량';
   if (/통증|재활|관리/.test(goal)) return '통증 관리';
@@ -86,9 +86,9 @@ function startExercise(name, part) {
 }
 function render() {
   const host = $('todayWorkoutRecommendation');
-  if (!host || !window.memberPortalPayload) return;
+  if (!host || typeof memberPortalPayload === 'undefined' || !memberPortalPayload) return;
   const goal = selectGoal();
-  const m = window.memberPortalPayload.member || {};
+  const m = memberPortalPayload.member || {};
   const recent = recentParts();
   const candidates = mainByGoal[goal] || mainByGoal['체중 감량'];
   const chosen = candidates.filter(n => !recent.includes(partForExercise(n))).slice(0,3);
