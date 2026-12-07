@@ -51,8 +51,32 @@ const cardioLibrary = {
 };
 const mainByGoal = {
   '체중 감량': ['레그 프레스','랫풀다운','체스트 프레스','시티드 로우','고블릿 스쿼트','글루트 브리지'],
-  '근력 향상': ['스쿼트','데드리프트','벤치 프레스','랫풀다운','루마니안 데드리프트','시티드 로우'],
-  '통증 관리': ['글루트 브리지','글루트 브리지','데드버그','시티드 로우','시티드 로우']
+  '근력 향상': {
+    '하체': ['스쿼트','레그 프레스','루마니안 데드리프트','레그 컬','힙 쓰러스트','레그 익스텐션'],
+    '등': ['랫풀다운','시티드 로우','원암 덤벨 로우','바벨 로우','풀업','케이블 풀오버'],
+    '가슴': ['벤치 프레스','덤벨 벤치 프레스','인클라인 덤벨 프레스','체스트 프레스','펙덱 플라이','푸시업'],
+    '어깨': ['숄더 프레스','덤벨 레터럴 레이즈','페이스 풀','리어 델트 플라이'],
+    '팔': ['바벨 컬','덤벨 컬','해머 컬','트라이셉스 푸시다운','케이블 오버헤드 익스텐션']
+  },
+  '통증 관리': ['글루트 브리지','데드버그','시티드 로우']
+};
+const dailyCore = ['데드버그','플랭크'];
+const goalDetails = {
+  '체중 감량': {
+    title:'전신 근육 사용과 지속 가능한 에너지 소비',
+    objective:'여러 큰 근육 부위를 사용하는 전신 웨이트로 근육량과 근력을 유지·향상하고, 무리하지 않는 유산소를 더해 일일 에너지 소비와 심폐 지구력을 높이는 것이 오늘의 목표입니다.',
+    effects:'큰 근육을 반복해서 사용해 운동 수행 능력과 근지구력 향상에 도움을 주고, 유산소를 병행해 심폐 체력과 일상 활동 능력을 높이는 데 도움이 됩니다. 체중 변화는 식사·수면·활동량을 함께 관리할 때 더 안정적으로 이어집니다.'
+  },
+  '근력 향상': {
+    title:'선택 부위의 점진적 과부하와 동작 숙련',
+    objective:'회원이 선택한 부위의 주요 근육을 중심으로 기본 복합 동작과 보조 운동을 수행합니다. 각 세트는 자세가 무너지기 전 멈출 수 있는 무게로 진행하고, 반복 횟수와 중량을 기록해 다음 훈련의 기준을 만듭니다.',
+    effects:'선택 부위의 근력과 근육량 향상, 관절을 조절하는 능력 및 동작 숙련도 향상에 도움을 줍니다. 기록을 누적하면 무게·횟수·세트의 변화를 확인해 점진적으로 훈련량을 조절할 수 있습니다.'
+  },
+  '통증 관리': {
+    title:'증상 악화 없이 편안한 움직임과 기초 근력 회복',
+    objective:'통증을 유발하지 않는 범위에서 낮은 강도의 안정화·기초 근력 운동과 가벼운 유산소를 진행합니다. 통증 부위와 원인이 확인되지 않은 상태에서는 특정 관절을 강하게 자극하는 운동을 피하고, 운동 중·후 증상 변화를 확인합니다.',
+    effects:'편안한 움직임에 대한 자신감, 기초 근지구력 및 일상 활동 능력 유지에 도움을 줄 수 있습니다. 통증의 원인을 진단하거나 치료하는 프로그램은 아니며 증상이 지속·악화되면 의료 전문가의 평가가 필요합니다.'
+  }
 };
 const beginnerExerciseHowto = {
   '레그 프레스': '1. 기계에 앉아 엉덩이와 등을 등받이에 붙입니다. 2. 두 발을 어깨너비로 벌려 발판 가운데에 올립니다. 발끝은 살짝 바깥쪽을 향하게 합니다. 3. 손잡이를 잡고 발바닥 전체로 발판을 밀어 무릎을 폅니다. 무릎은 끝까지 딱 잠그지 않습니다. 4. 무릎을 천천히 굽혀 발판을 내립니다. 엉덩이나 허리가 등받이에서 떨어지기 전까지만 내립니다. 5. 무릎이 안쪽으로 모이지 않게 하고, 무릎에 통증이 있으면 멈춥니다.',
@@ -65,7 +89,8 @@ const beginnerExerciseHowto = {
   '데드리프트': '1. 처음에는 바벨 대신 가벼운 덤벨 두 개를 허벅지 앞에 들고 섭니다. 2. 발은 골반너비로 두고 무릎을 살짝 굽힙니다. 3. 허리를 둥글게 말지 말고 엉덩이를 뒤쪽 벽으로 밀어 보냅니다. 덤벨은 허벅지 앞을 따라 무릎 아래쪽까지 내립니다. 4. 발바닥으로 바닥을 누르며 엉덩이를 앞으로 가져와 똑바로 섭니다. 5. 허리를 숙여 바닥에 닿으려 하지 말고, 등이 둥글어지기 전까지만 내려갑니다. 자세가 익숙하지 않으면 트레이너에게 먼저 확인받습니다.',
   '벤치 프레스': '1. 벤치에 누워 눈이 바벨 바로 아래에 오도록 자리를 잡습니다. 2. 발바닥을 바닥에 붙이고 양손으로 바를 어깨보다 조금 넓게 잡습니다. 손목은 꺾지 않습니다. 3. 보조자가 있는 상태에서 바를 안전걸이에서 꺼내 가슴 가운데 위에 둡니다. 4. 바를 가슴 쪽으로 천천히 내렸다가 양손으로 위로 밀어 올립니다. 5. 바벨 운동은 처음부터 혼자 시도하지 말고 반드시 보조자와 안전장치를 사용합니다. 어깨나 가슴에 통증이 생기면 중단합니다.',
   '루마니안 데드리프트': '1. 가벼운 덤벨 두 개를 허벅지 앞에 들고 섭니다. 2. 발은 골반너비로 두고 무릎을 살짝 굽힌 뒤 그 각도를 유지합니다. 3. 무릎을 더 깊게 굽히기보다 엉덩이를 뒤로 밀어 상체를 앞으로 기울입니다. 덤벨은 다리에 가깝게 내립니다. 4. 허벅지 뒤쪽이 당기는 느낌이 들면 멈추고 엉덩이를 앞으로 가져와 섭니다. 5. 허리를 둥글게 말거나 덤벨을 다리에서 멀리 보내지 않습니다.',
-  '데드버그': '1. 바닥에 등을 대고 누워 양팔을 천장으로 뻗습니다. 2. 양쪽 무릎을 들어 올려 무릎과 엉덩이를 직각으로 만듭니다. 3. 허리가 바닥에서 심하게 뜨지 않도록 배에 가볍게 힘을 줍니다. 4. 오른팔과 왼발을 천천히 바닥 쪽으로 내렸다가 시작 자세로 돌아옵니다. 5. 반대쪽 팔과 다리도 같은 방법으로 움직입니다. 허리가 뜨면 팔과 다리를 조금만 내립니다.'
+  '데드버그': '1. 바닥에 등을 대고 누워 양팔을 천장으로 뻗습니다. 2. 양쪽 무릎을 들어 올려 무릎과 엉덩이를 직각으로 만듭니다. 3. 허리가 바닥에서 심하게 뜨지 않도록 배에 가볍게 힘을 줍니다. 4. 오른팔과 왼발을 천천히 바닥 쪽으로 내렸다가 시작 자세로 돌아옵니다. 5. 반대쪽 팔과 다리도 같은 방법으로 움직입니다. 허리가 뜨면 팔과 다리를 조금만 내립니다.',
+  '플랭크': '1. 바닥에 엎드려 팔꿈치를 어깨 바로 아래에 둡니다. 2. 무릎을 바닥에 둔 쉬운 자세 또는 발끝을 세운 자세 중 가능한 방법을 선택합니다. 3. 배와 엉덩이에 가볍게 힘을 주고 머리부터 무릎 또는 발뒤꿈치까지 일직선을 만듭니다. 4. 허리가 꺼지거나 엉덩이가 높이 들리지 않게 호흡하며 15~25초 유지합니다. 5. 자세가 무너지기 전에 무릎을 내려 쉽니다.'
 };
 const partForExercise = name => {
   const guides = typeof getMemberExerciseGuides === 'function' ? getMemberExerciseGuides() : [];
@@ -115,31 +140,47 @@ function render() {
   if (!host || typeof memberPortalPayload === 'undefined' || !memberPortalPayload) return;
   const goal = selectGoal();
   const m = memberPortalPayload.member || {};
+  const focus = $('todayWorkoutFocus')?.value || '하체';
   const recent = recentParts();
-  const candidates = [...new Set(mainByGoal[goal] || mainByGoal['체중 감량'])];
-  const main = candidates.filter(n => !recent.includes(partForExercise(n))).slice(0,5);
+  let candidates;
+  if (goal === '근력 향상') {
+    const guides = typeof getMemberExerciseGuides === 'function' ? getMemberExerciseGuides() : [];
+    const preferred = mainByGoal['근력 향상'][focus] || mainByGoal['근력 향상']['하체'];
+    const available = guides.filter(x => x.part === focus).map(x => x.name);
+    candidates = [...new Set([...preferred.filter(n => available.includes(n)), ...available])];
+  } else {
+    candidates = [...new Set(mainByGoal[goal] || mainByGoal['체중 감량'])];
+  }
+  let main = candidates.filter(n => !recent.includes(partForExercise(n))).slice(0,5);
   for (const name of candidates) {
     if (main.length >= 5) break;
     if (!main.includes(name)) main.push(name);
   }
-  const stretchParts = [...new Set(main.map(partForExercise).filter(x => stretchLibrary[x]))];
-  const stretches = stretchParts.flatMap(x => stretchLibrary[x].map(y=>({part:x,name:y[0],how:y[1]}))).slice(0,6);
+  const coreExercises = dailyCore;
+  const stretchParts = [...new Set([...main.map(partForExercise), '복근'].filter(x => stretchLibrary[x]))];
+  const stretches = stretchParts.flatMap(x => stretchLibrary[x].map(y=>({part:x,name:y[0],how:y[1]}))).slice(0,8);
   const cardio = cardioLibrary[goal] || cardioLibrary['체중 감량'];
+  const detail = goalDetails[goal] || goalDetails['체중 감량'];
   host.innerHTML = `
     <div class="member-panel workout-recommend-panel">
       <div class="member-panel-title"><div><h2>오늘의 운동 추천</h2><p>운동 목적과 최근 레슨·개인 운동 기록을 참고해 구성합니다.</p></div><span class="member-edit-tag">개인 맞춤</span></div>
       <div class="field"><label for="todayWorkoutGoal">오늘의 운동 목적</label><select id="todayWorkoutGoal"><option value="체중 감량" ${goal==='체중 감량'?'selected':''}>체중 감량</option><option value="근력 향상" ${goal==='근력 향상'?'selected':''}>근력 향상</option><option value="통증 관리" ${goal==='통증 관리'?'selected':''}>통증 관리</option></select></div>
-      <div class="workout-plan-note"><b>${esc(m.name||'회원')}님을 위한 오늘의 구성</b><p>최근 운동 부위: ${recent.length?esc([...new Set(recent)].join(', ')):'기록 없음'} · 오늘은 회복 상태와 운동 목적을 고려해 부위를 분배했습니다.</p></div>
+      ${goal==='근력 향상'?'<div class="field"><label for="todayWorkoutFocus">오늘 집중할 부위</label><select id="todayWorkoutFocus">'+['하체','등','가슴','어깨','팔'].map(x=>'<option value="'+x+'" '+(focus===x?'selected':'')+'>'+x+'</option>').join('')+'</select><p class="tiny">선택한 부위의 운동을 중심으로 메인 웨이트를 4~5가지 구성합니다.</p></div>':''}
+      <div class="workout-plan-note"><b>${esc(m.name||'회원')}님을 위한 오늘의 구성</b><p>오늘의 훈련 주제: ${esc(detail.title)}</p><p><b>훈련 목표</b> · ${esc(detail.objective)}</p><p><b>기대 효과</b> · ${esc(detail.effects)}</p><p>최근 운동 부위: ${recent.length?esc([...new Set(recent)].join(', ')):'기록 없음'} · 최근 기록을 참고하되 당일 컨디션과 회복 상태에 맞춰 강도를 조절하세요.</p></div>
       <h3>1. 메인 운동 전 스트레칭·준비운동</h3>
       <p class="tiny">각 동작은 반동 없이 편안한 범위에서 진행하세요. 스트레칭으로 통증을 참거나 강하게 밀어붙이지 않습니다.</p>
       ${stretches.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x.name)}</b><span>${esc(x.part)} · 방법 보기</span></summary>${stepsMarkup(x.how)}</details>`).join('')}
       <h3>2. 오늘의 메인 웨이트</h3>
       ${main.map((n,i)=>`<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>3세트 · 8~12회 권장 시작점</span></div>${stepsMarkup(movementHowto(n))}<button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`).join('')}
-      <h3>3. 부가 유산소 운동</h3>
+      <h3>3. 매일의 복부·코어 운동</h3>
+      <p class="tiny">복부 운동은 매일 짧고 가볍게 구성합니다. 근육통이 심하거나 허리·복부 통증이 있으면 휴식하거나 통증 없는 범위로 낮추세요.</p>
+      ${coreExercises.map((n,i)=>`<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>2세트 · 8~12회 또는 15~25초</span></div>${stepsMarkup(movementHowto(n))}<button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`).join('')}
+      <h3>4. 부가 유산소 운동</h3>
       ${cardio.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x[0])}</b><span>방법 보기</span></summary>${stepsMarkup(x[1])}</details>`).join('')}
       <div class="workout-plan-note"><b>운동 강도 조절</b><p>제시된 세트·횟수는 시작 예시입니다. 최근 수행 기록과 당일 컨디션에 따라 중량·횟수·휴식시간을 조절하세요. 통증 관리 목적은 진단이나 치료를 대신하지 않으며, 새롭거나 심한 통증·저림·근력 저하가 있으면 운동을 중단하고 의료 전문가의 평가를 받으세요.</p></div>
     </div>`;
   $('todayWorkoutGoal')?.addEventListener('change',render);
+  $('todayWorkoutFocus')?.addEventListener('change',render);
   host.querySelectorAll('[data-start-exercise]').forEach(b=>b.addEventListener('click',()=>startExercise(b.dataset.startExercise)));
 }
 function mount() {
