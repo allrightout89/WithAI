@@ -79,10 +79,10 @@ function movementHowto(name) {
 }
 function stepsMarkup(value) {
   const lines = String(value || '')
-    .replace(/\\r/g, '')
-    .split(/\\n+/)
-    .flatMap(line => line.split(/(?<=[.!?])\\s+/))
-    .map(line => line.trim().replace(/^\\d+[.)、]\\s*/, ''))
+    .replaceAll(String.fromCharCode(13), '')
+    .split(String.fromCharCode(10))
+    .flatMap(line => line.split(/(?<=[.!?]) /))
+    .map(line => line.trim().replace(/^[0-9]+[.)、] +/, ''))
     .filter(Boolean);
   return '<ol class="workout-steps">' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>';
 }
