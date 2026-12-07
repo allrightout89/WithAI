@@ -77,6 +77,15 @@ function movementHowto(name) {
   const item = guides.find(x => x.name === name);
   return item?.howto || '가벼운 중량으로 자세를 먼저 익힙니다. 몸통을 안정시키고 관절이 편안한 가동범위에서 천천히 수행하세요. 통증이 생기면 중단합니다.';
 }
+function stepsMarkup(value) {
+  const lines = String(value || '')
+    .replace(/\\r/g, '')
+    .split(/\\n+/)
+    .flatMap(line => line.split(/(?<=[.!?])\\s+/))
+    .map(line => line.trim().replace(/^\\d+[.)、]\\s*/, ''))
+    .filter(Boolean);
+  return '<ol class="workout-steps">' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>';
+}
 function startExercise(name, part) {
   const tab = document.querySelector('[data-member-tab="exercise"]');
   if (typeof selectMemberExerciseGuide === 'function') selectMemberExerciseGuide(name);
@@ -103,11 +112,11 @@ function render() {
       <div class="workout-plan-note"><b>${esc(m.name||'회원')}님을 위한 오늘의 구성</b><p>최근 운동 부위: ${recent.length?esc([...new Set(recent)].join(', ')):'기록 없음'} · 오늘은 회복 상태와 운동 목적을 고려해 부위를 분배했습니다.</p></div>
       <h3>1. 메인 운동 전 스트레칭·준비운동</h3>
       <p class="tiny">각 동작은 반동 없이 편안한 범위에서 진행하세요. 스트레칭으로 통증을 참거나 강하게 밀어붙이지 않습니다.</p>
-      ${stretches.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x.name)}</b><span>${esc(x.part)} · 방법 보기</span></summary><p>${esc(x.how)}</p></details>`).join('')}
+      ${stretches.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x.name)}</b><span>${esc(x.part)} · 방법 보기</span></summary>${stepsMarkup(x.how)}</details>`).join('')}
       <h3>2. 오늘의 메인 웨이트</h3>
-      ${main.map((n,i)=>`<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>3세트 · 8~12회 권장 시작점</span></div><p>${esc(movementHowto(n))}</p><button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`).join('')}
+      ${main.map((n,i)=>`<div class="workout-guide-card"><div class="workout-guide-head"><b>${i+1}. ${esc(n)}</b><span>3세트 · 8~12회 권장 시작점</span></div>${stepsMarkup(movementHowto(n))}<button type="button" class="btn" data-start-exercise="${esc(n)}">이 운동 기록하기</button></div>`).join('')}
       <h3>3. 부가 유산소 운동</h3>
-      ${cardio.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x[0])}</b><span>방법 보기</span></summary><p>${esc(x[1])}</p></details>`).join('')}
+      ${cardio.map(x=>`<details class="workout-guide-card"><summary><b>${esc(x[0])}</b><span>방법 보기</span></summary>${stepsMarkup(x[1])}</details>`).join('')}
       <div class="workout-plan-note"><b>운동 강도 조절</b><p>제시된 세트·횟수는 시작 예시입니다. 최근 수행 기록과 당일 컨디션에 따라 중량·횟수·휴식시간을 조절하세요. 통증 관리 목적은 진단이나 치료를 대신하지 않으며, 새롭거나 심한 통증·저림·근력 저하가 있으면 운동을 중단하고 의료 전문가의 평가를 받으세요.</p></div>
     </div>`;
   $('todayWorkoutGoal')?.addEventListener('change',render);
@@ -127,7 +136,7 @@ function mount() {
 }
 const css = document.createElement('style');
 css.textContent = `
-.workout-recommend-panel{margin-bottom:14px}.workout-plan-note{background:#f4f6f8;border-radius:10px;padding:12px;margin:10px 0;color:#3d4856;font-size:12px;line-height:1.65}.workout-plan-note p{margin:5px 0 0}.workout-recommend-panel h3{margin:18px 0 9px}.workout-guide-card{border:1px solid #e4e8ed;border-radius:10px;padding:12px;margin:8px 0;font-size:12px;line-height:1.7}.workout-guide-card summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.workout-guide-card summary::-webkit-details-marker{display:none}.workout-guide-card summary span{color:#687385;font-size:11px;text-align:right}.workout-guide-card p{white-space:pre-wrap;margin:9px 0;color:#485362}.workout-guide-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.workout-guide-head span{font-size:11px;color:#687385}@media(max-width:600px){.workout-guide-head{align-items:flex-start;flex-direction:column}}
+.workout-recommend-panel{margin-bottom:14px}.workout-plan-note{background:#f4f6f8;border-radius:10px;padding:12px;margin:10px 0;color:#3d4856;font-size:12px;line-height:1.65}.workout-plan-note p{margin:5px 0 0}.workout-recommend-panel h3{margin:18px 0 9px}.workout-guide-card{border:1px solid #e4e8ed;border-radius:10px;padding:12px;margin:8px 0;font-size:12px;line-height:1.7}.workout-guide-card summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.workout-guide-card summary::-webkit-details-marker{display:none}.workout-guide-card summary span{color:#687385;font-size:11px;text-align:right}.workout-guide-card p{white-space:pre-wrap;margin:9px 0;color:#485362}.workout-steps{margin:10px 0 2px;padding-left:25px;color:#485362;line-height:1.8}.workout-steps li{padding-left:4px;margin:4px 0}.workout-steps li::marker{font-weight:700;color:#34465b}.workout-guide-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.workout-guide-head span{font-size:11px;color:#687385}@media(max-width:600px){.workout-guide-head{align-items:flex-start;flex-direction:column}}
 `;
 document.head.appendChild(css);
 document.addEventListener('click',e=>{if(e.target.closest('[data-member-tab="exercise"]'))setTimeout(mount,100);});
