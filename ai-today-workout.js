@@ -93,9 +93,10 @@ function movementHowto(name) {
 function stepsMarkup(value) {
   const lines = String(value || '')
     .replaceAll(String.fromCharCode(13), '')
+    .replace(/(^|\\s)[0-9]+[.)、]\\s*/g, '$1')
     .split(String.fromCharCode(10))
     .flatMap(line => line.split(/(?<=[.!?]) /))
-    .map(line => line.trim().replace(/^[0-9]+[.)、] +/, ''))
+    .map(line => line.trim())
     .filter(Boolean);
   return '<ol class="workout-steps">' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>';
 }
