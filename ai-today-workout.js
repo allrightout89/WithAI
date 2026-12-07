@@ -91,13 +91,16 @@ function movementHowto(name) {
   return beginnerExerciseHowto[name] || item?.howto || '1. 먼저 기구와 몸의 위치를 확인합니다. 2. 아주 가벼운 무게로 시작합니다. 3. 몸통을 흔들지 않고 천천히 움직입니다. 4. 시작 자세로 천천히 돌아옵니다. 5. 통증이 생기면 즉시 멈추고 트레이너에게 자세를 확인받습니다.';
 }
 function stepsMarkup(value) {
-  const lines = String(value || '')
-    .replaceAll(String.fromCharCode(13), '')
-    .replace(/(^|\\s)[0-9]+[.)、]\\s*/g, '$1')
-    .split(String.fromCharCode(10))
-    .flatMap(line => line.split(/(?<=[.!?]) /))
-    .map(line => line.trim())
+  const raw = String(value || '').replaceAll(String.fromCharCode(13), '').trim();
+  let lines = raw.split(/(?=\\d+[.)、]\\s*)/)
+    .map(line => line.trim().replace(/^\\d+[.)、]\\s*/, ''))
     .filter(Boolean);
+  if (lines.length <= 1) {
+    lines = raw.split(String.fromCharCode(10))
+      .flatMap(line => line.split(/(?<=[.!?])\\s+/))
+      .map(line => line.trim().replace(/^\\d+[.)、]\\s*/, ''))
+      .filter(Boolean);
+  }
   return '<ol class="workout-steps">' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>';
 }
 function startExercise(name, part) {
