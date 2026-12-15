@@ -1736,7 +1736,7 @@ function renderMemberFoodPicker(){
   return '<label class="member-food-option"><input type="checkbox" '+(selectedMemberFoods.has(f.name)?'checked':'')+' onchange="toggleMemberFood('+safeName+',this.checked)"><span>'+safeText(f.name)+'</span></label>';
  }).join('');
  const picker='<div class="tiny" style="margin:8px 0">'+intro+'</div>'+(foodMarkup||(q?'<span class="tiny">일치하는 음식이 없습니다. 다른 검색어를 입력해 주세요.</span>':'<span class="tiny">이 분류에 해당하는 음식이 없습니다.</span>'));
- const categoryTabs=q?'':'<div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+tabs.map(([key,label])=>'<button type="button" class="btn '+(memberFoodMacro===key?'primary':'')+'" onclick="setMemberFoodMacro('+JSON.stringify(key)+')">'+label+'</button>').join('')+'</div>';
+ const categoryTabs=q?'':'<div class="btnrow member-food-category-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+tabs.map(([key,label])=>'<button type="button" class="btn '+(memberFoodMacro===key?'primary':'')+'" onclick="setMemberFoodMacro(\''+key+'\')">'+label+'</button>').join('')+'</div>';
  root.innerHTML=categoryTabs+picker;
 }
 function toggleMemberFood(name,checked){if(checked){if(!selectedMemberFoods.has(name))selectedMemberFoods.set(name,100);}else selectedMemberFoods.delete(name);renderMemberFoodPicker();renderMemberMealSelected();previewMemberMeal();}
