@@ -38,6 +38,7 @@ textarea{min-height:76px;resize:vertical}.field label{display:block;font-size:12
 @media(max-width:900px){.shell{grid-template-columns:1fr}aside{padding:7px;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.membergrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){main{padding:15px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.membergrid{grid-template-columns:1fr}.exercise-row{grid-template-columns:1.4fr 1fr 1fr}.exercise-row .hide-sm{display:none}.topright .badge{display:none}}
 @media print{header,aside,.no-print{display:none!important}.shell{display:block}main{padding:0;max-width:none}.report{border:0;padding:0}.hidden{display:none!important}body{background:white}}
+.report-preview-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,18,26,.72);padding:24px;overflow:auto}.report-preview-modal.open{display:block}.report-preview-dialog{width:min(900px,100%);margin:0 auto;background:#eef1f4;border-radius:14px;padding:16px}.report-preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:#eef1f4;padding:4px 0 14px;z-index:1}.report-preview-paper{background:#fff;max-width:800px;min-height:700px;margin:0 auto;padding:40px;box-shadow:0 4px 22px rgba(0,0,0,.12)}.report-preview-paper .reporthead{text-align:center}.report-preview-paper table{width:100%;border-collapse:collapse}.report-preview-paper th,.report-preview-paper td{border:1px solid #d9dee5;padding:8px;text-align:left;font-size:12px}@media(max-width:600px){.report-preview-modal{padding:8px}.report-preview-paper{padding:18px}.report-preview-toolbar{align-items:flex-start;flex-direction:column}}@media print{.report-preview-modal{display:none!important}body.report-preview-open .report-preview-modal{display:none!important}}
 
 .auth-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:24px}.auth-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;width:min(100%,440px);box-shadow:0 12px 40px rgba(0,0,0,.07)}.auth-brand{font-size:25px;font-weight:900;margin-bottom:24px}.auth-brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:4px}.auth-message{font-size:12px;line-height:1.6;color:#596579;background:#f4f6f8;border-radius:9px;padding:12px;margin-top:14px;white-space:pre-wrap}.auth-card .btnrow{margin-top:16px}.auth-card .field{margin-top:12px}
 
@@ -649,8 +650,9 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 
 <section id="report" class="hidden">
 <h1>회원 리포트</h1><div class="sub">저장된 레슨 기록을 회원에게 전달하기 전에 확인합니다.</div>
-<div class="btnrow no-print" style="margin-bottom:12px"><select id="rSelect" onchange="renderReport()" style="max-width:360px"></select><button class="btn" onclick="window.print()">인쇄 / PDF 저장</button><button class="btn danger" onclick="deleteSelectedReportDate()">이 날짜 레슨·리포트 삭제</button></div>
+<div class="btnrow no-print" style="margin-bottom:12px"><select id="rSelect" onchange="renderReport()" style="max-width:360px"></select><button class="btn" onclick="openReportPreview()">미리보기</button><button class="btn primary" onclick="saveReportPdf()">PDF 저장 / 인쇄</button><button class="btn danger" onclick="deleteSelectedReportDate()">이 날짜 레슨·리포트 삭제</button></div>
 <div id="reportArea" class="report"></div>
+<div id="reportPreviewModal" class="report-preview-modal no-print" aria-hidden="true"><div class="report-preview-dialog"><div class="report-preview-toolbar"><b>레슨 리포트 미리보기</b><div class="btnrow"><button class="btn primary" type="button" onclick="saveReportPdf()">PDF 저장 / 인쇄</button><button class="btn" type="button" onclick="closeReportPreview()">닫기</button></div></div><div id="reportPreviewContent" class="report-preview-paper"></div></div></div>
 </section>
 
 
@@ -841,6 +843,77 @@ function saveSession(){let mid=document.getElementById('sMember').value;if(!mid)
 function fillReportSelect(){let e=document.getElementById('rSelect');if(!e)return;let old=e.value;e.innerHTML=db.sessions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(s=>`<option value="${s.id}">${esc(member(s.memberId)?.name||'회원')} · ${esc(s.date)} · ${s.no}회차</option>`).join('');if(db.sessions.some(s=>s.id===old))e.value=old}
 function openReport(id){go('report');document.getElementById('rSelect').value=id;renderReport()}
 function renderReport(){let id=document.getElementById('rSelect')?.value;let s=db.sessions.find(x=>x.id===id);let a=document.getElementById('reportArea');if(!s){a.innerHTML='<div class="empty">표시할 레슨 기록이 없습니다. 먼저 레슨 기록을 작성해 주세요.</div>';return}let m=member(s.memberId)||{name:'회원'};let prev=db.sessions.filter(x=>x.memberId===s.memberId&&x.id!==s.id&&(x.date||'')<=(s.date||'')).sort((x,y)=>(y.date||'').localeCompare(x.date||''))[0];let compare='이전 기록 없음';if(prev){let p=prev.exercises.map(x=>x.name).join(', ');compare=`이전 레슨(${prev.date}) 운동: ${esc(p||'기록 없음')}`}a.innerHTML=`<div class="reporthead"><div style="font-size:12px;font-weight:800;color:#777">내 몸 공작소 PT STUDIO</div><h1 style="margin:8px 0">오늘의 레슨 리포트</h1><div class="tiny">${esc(m.name)} 회원님 · ${esc(s.date)} · ${s.no}회차</div></div><h2>${esc(s.part)}</h2><div class="highlight"><b>오늘의 운동 목표</b><br>${esc(s.goal||'목표 미입력')}</div><h3>오늘의 운동 기록</h3><table><thead><tr><th>운동</th><th>중량</th><th>횟수</th><th>세트</th><th>휴식</th></tr></thead><tbody>${s.exercises.map(x=>`<tr><td>${esc(x.name)}${memberExerciseVideoLink(x)?'<div class="tiny">'+memberExerciseVideoLink(x)+'</div>':''}${x.setDetails?.length?`<div class="tiny">세트별: ${x.setDetails.map(z=>esc(z.weight)+'kg × '+esc(z.reps)+'회').join(' / ')}</div>`:''}</td><td>${esc(x.weight||'-')}kg</td><td>${esc(x.reps||'-')}회</td><td>${esc(x.sets||'-')}</td><td>${esc(x.rest||'-')}초</td></tr>`).join('')}</tbody></table><p class="tiny">운동 강도 RPE ${s.rpe}/10 · 컨디션 ${esc(s.condition)}</p><div class="highlight"><b>오늘 잘한 점</b><br>${esc(s.good||'기록 없음')}</div><div class="highlight"><b>코치 피드백</b><br>${esc(s.note||'기록 없음')}</div><div class="highlight"><b>지난 레슨 참고</b><br>${compare}</div>${s.video?`<p><b>운동 영상:</b> <a href="${safeUrl(s.video)}" target="_blank" rel="noopener">영상 확인하기</a></p>`:''}<div class="highlight"><b>다음 레슨 목표</b><br>${esc(s.next||'다음 목표 미입력')}</div><p style="font-weight:800;margin-top:20px">오늘도 수고 많으셨습니다!<br><span class="tiny" style="font-weight:400">건강한 움직임을 만드는 내 몸 공작소 PT STUDIO</span></p>`}
+function openReportPreview(){
+ const id=document.getElementById('rSelect')?.value;
+ if(!id||!db.sessions.some(x=>x.id===id)){msg('미리 볼 레슨 리포트를 먼저 선택하세요.');return;}
+ renderReport();
+ const modal=document.getElementById('reportPreviewModal'),content=document.getElementById('reportPreviewContent'),area=document.getElementById('reportArea');
+ if(!modal||!content||!area)return;
+ content.innerHTML=area.innerHTML;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('report-preview-open');
+}
+function closeReportPreview(){const modal=document.getElementById('reportPreviewModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}document.body.classList.remove('report-preview-open');}
+async function saveReportPdf(){
+ const id=document.getElementById('rSelect')?.value;
+ if(!id||!db.sessions.some(x=>x.id===id)){msg('PDF로 저장할 레슨 리포트를 먼저 선택하세요.');return;}
+ renderReport();
+ const area=document.getElementById('reportArea');
+ if(!area||!area.innerHTML.trim()||area.querySelector('.empty')){msg('저장할 레슨 리포트 내용이 없습니다.');return;}
+ const session=db.sessions.find(x=>x.id===id);
+ const client=member(session.memberId)||{name:'회원'};
+ const safeName=String(client.name||'회원').replace(/[\\\\/:*?"<>|]/g,'_');
+ const date=String(session.date||new Date().toISOString().slice(0,10)).replace(/[^0-9-]/g,'');
+ const fileName='레슨리포트_'+safeName+'_'+date+'.pdf';
+ let stage=null;
+ try{
+  if(typeof window.html2pdf!=='function'){
+   msg('PDF 저장 기능을 불러오는 중입니다. 잠시만 기다려 주세요.');
+   await new Promise((resolve,reject)=>{
+    const old=document.querySelector('script[data-withai-pdf]');
+    if(old){old.addEventListener('load',resolve,{once:true});old.addEventListener('error',()=>reject(new Error('PDF 라이브러리 로드 실패')),{once:true});return;}
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    script.async=true;script.dataset.withaiPdf='1';
+    script.onload=resolve;script.onerror=()=>reject(new Error('PDF 라이브러리 로드 실패'));
+    document.head.appendChild(script);
+   });
+  }
+  if(typeof window.html2pdf!=='function')throw new Error('PDF 생성 도구를 사용할 수 없습니다.');
+  stage=document.createElement('div');
+  stage.style.cssText='position:fixed;left:-12000px;top:0;width:794px;background:#fff;color:#171717;z-index:-1;';
+  const style=document.createElement('style');
+  style.textContent=`
+   .withai-pdf-content{width:794px;padding:38px;background:#fff;color:#171717;font-family:Arial,'Malgun Gothic',sans-serif;font-size:13px;line-height:1.6;box-sizing:border-box}
+   .withai-pdf-content *{box-sizing:border-box}
+   .withai-pdf-content .reporthead{text-align:center;border-bottom:3px solid #d9c45a;padding-bottom:15px;margin-bottom:18px}
+   .withai-pdf-content h1{font-size:24px;margin:8px 0}.withai-pdf-content h2{font-size:18px;margin:18px 0 10px}.withai-pdf-content h3{font-size:15px;margin:18px 0 8px}
+   .withai-pdf-content .tiny{font-size:11px;color:#555}
+   .withai-pdf-content .highlight{background:#f7f7f2;border:1px solid #e5e2d5;border-radius:8px;padding:12px;margin:10px 0;line-height:1.7}
+   .withai-pdf-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+   .withai-pdf-content th,.withai-pdf-content td{border:1px solid #cbd1d8;padding:8px;text-align:left;vertical-align:top;font-size:12px;overflow-wrap:anywhere}
+   .withai-pdf-content th{background:#f1f3f5;font-weight:700}
+   .withai-pdf-content a{color:#174ea6;text-decoration:underline;overflow-wrap:anywhere}
+  `;
+  const content=document.createElement('div');
+  content.className='withai-pdf-content';
+  content.innerHTML=area.innerHTML;
+  stage.appendChild(style);stage.appendChild(content);document.body.appendChild(stage);
+  await window.html2pdf().set({
+   margin:[10,10,10,10],
+   filename:fileName,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+   pagebreak:{mode:['css','legacy'],avoid:['tr','.highlight','.reporthead']}
+  }).from(content).save();
+  msg('PDF 파일을 다운로드했습니다. 브라우저의 다운로드 폴더를 확인해 주세요.');
+ }catch(error){
+  console.error('WithAi PDF export failed:',error);
+  msg('PDF 생성에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. ('+(error?.message||'오류')+')');
+ }finally{
+  if(stage?.parentNode)stage.parentNode.removeChild(stage);
+ }
+}
+
 function renderHistory(){
  let id=document.getElementById('hMember')?.value,box=document.getElementById('historyContent');
  if(!box)return;
@@ -2412,4 +2485,6 @@ window.renderMemberPortal=function(payload){const result=__withAiRenderMemberPor
 <script src="./ai-coaching-center.js?v=1"></script>
 <script src="./ai-coaching-rules.js?v=1"></script>
 <script src="./ai-special-tests.js?v=1"></script>
+<script src="./ai-monthly-meal-planner.js?v=8"></script>
+<script src="./ai-today-workout.js?v=1"></script>
 </body></html>
