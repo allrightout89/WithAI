@@ -1830,9 +1830,21 @@ async function saveTrainerConsultation(){
  if(error){msg('상담 일지 저장 실패: '+error.message);return;}
  msg('상담 일지를 내부 기록으로 저장했습니다. 회원에게는 공유되지 않습니다.');
 }
+function renderTrainerCloudExerciseAnalysis(ex,session,all){
+ const prior=(all||[]).filter(z=>z.id!==session.id&&(z.session_date||'')<=(session.session_date||'')).sort((a,b)=>(b.session_date||'').localeCompare(a.session_date||'')).map(z=>(z.exercises||[]).find(v=>String(v.name||'').toLowerCase()===String(ex.name||'').toLowerCase())).find(Boolean);
+ const lines=[];
+ if(prior){
+  if(prior.weight!==''&&prior.weight!=null&&ex.weight!==''&&ex.weight!=null&&Number.isFinite(Number(prior.weight))&&Number.isFinite(Number(ex.weight))&&Number(prior.weight)!==Number(ex.weight))lines.push('중량 '+(Number(ex.weight)>Number(prior.weight)?'+'+(Number(ex.weight)-Number(prior.weight)):'-'+(Number(prior.weight)-Number(ex.weight)))+'kg');
+  if(prior.reps!==''&&prior.reps!=null&&ex.reps!==''&&ex.reps!=null&&Number.isFinite(Number(prior.reps))&&Number.isFinite(Number(ex.reps))&&Number(prior.reps)!==Number(ex.reps))lines.push('반복 횟수 '+(Number(ex.reps)>Number(prior.reps)?'+':'')+(Number(ex.reps)-Number(prior.reps))+'회');
+ }else lines.push('비교할 이전 운동 기록 없음');
+ const ratings=[['자세',ex.techniqueScore],['가동범위',ex.romScore],['안정성',ex.stabilityScore],['수행',ex.performanceScore]].filter(v=>v[1]!==''&&v[1]!=null);
+ if(ratings.length)lines.push('트레이너 평가 '+ratings.map(v=>v[0]+' '+v[1]+'/5').join(' · '));
+ if(ex.coachNote)lines.push('지도 메모: '+ex.coachNote);
+ return '<div class="lesson-analysis">'+lines.map(v=>'<div>'+safeText(v)+'</div>').join('')+'</div>';
+}
 async function loadTrainerSessions(id){
  const {data,error}=await supabaseClient.from('withai_app_training_sessions').select('id,session_date,session_number,training_part,goal,exercises,rpe,condition,good,coaching_note,next_goal,video_url').eq('app_member_id',id).is('deleted_at',null).order('session_date',{ascending:false});
- $('trainerSessionHistory').innerHTML=error?'레슨 조회 실패: '+esc(error.message):(data?.length?data.map(x=>'<div class="panel"><b>'+esc(x.session_date||'날짜 미입력')+' · '+esc(x.session_number||'')+'회차 · '+esc(x.training_part||'')+'</b><p>'+esc(x.goal||'')+'</p><p class="tiny">운동: '+esc((x.exercises||[]).map(e=>e.name||'').join(', '))+'</p><p>'+esc(x.coaching_note||'')+'</p>'+(x.next_goal?'<p class="tiny">다음 목표: '+esc(x.next_goal)+'</p>':'')+(x.video_url?'<a href="'+esc(safeUrl(x.video_url))+'" target="_blank" rel="noopener">영상 보기</a>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="editSharedTrainingSession(\''+x.id+'\')">수정</button><button class="btn danger" onclick="deleteSharedTrainingSession(\''+x.id+'\')">삭제</button></div></div>').join(''):'<p>레슨 기록이 없습니다.</p>');
+ $('trainerSessionHistory').innerHTML=error?'레슨 조회 실패: '+esc(error.message):(data?.length?data.map(x=>'<div class="panel"><b>'+esc(x.session_date||'날짜 미입력')+' · '+esc(x.session_number||'')+'회차 · '+esc(x.training_part||'')+'</b><p>'+esc(x.goal||'')+'</p>'+(x.exercises||[]).map(e=>'<div class="lesson-report-howto"><b>'+safeText(e.name||'운동')+'</b> · '+safeText(e.weight||'-')+'kg · '+safeText(e.reps||'-')+'회 × '+safeText(e.sets||'-')+'세트'+(e.howto?'<p>'+safeText(e.howto)+'</p>':'')+renderTrainerCloudExerciseAnalysis(e,x,data)+'</div>').join('')+'<p>'+esc(x.coaching_note||'')+'</p>'+(x.next_goal?'<p class="tiny">다음 목표: '+esc(x.next_goal)+'</p>':'')+(x.video_url?'<a href="'+esc(safeUrl(x.video_url))+'" target="_blank" rel="noopener">영상 보기</a>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="editSharedTrainingSession(\\''+x.id+'\\')">수정</button><button class="btn danger" onclick="deleteSharedTrainingSession(\\''+x.id+'\\')">삭제</button></div></div>').join(''):'<p>레슨 기록이 없습니다.</p>');
 }
 async function loadTrainerMemberRecords(id){
  const host=$('trainerMemberDataView');if(!host)return;
