@@ -1905,7 +1905,7 @@ async function editSharedTrainingSession(id){
  const note=ask('코칭 메모',data.coaching_note);if(note===null)return;
  const next=ask('다음 목표',data.next_goal);if(next===null)return;
  const video=ask('영상 URL',data.video_url);if(video===null)return;
- const payload={session_date:date||null,session_number:Number(no)||null,training_part:part,goal,exercises:exercises.split(/\n+/).map(v=>v.trim()).filter(Boolean).map(name=>({name})),rpe:rpe===''?null:Number(rpe),condition,good,coaching_note:note,next_goal:next,video_url:video||null};
+ const previousExercises=data.exercises||[];const payload={session_date:date||null,session_number:Number(no)||null,training_part:part,goal,exercises:exercises.split(/\n+/).map(v=>v.trim()).filter(Boolean).map(name=>({...previousExercises.find(e=>String(e.name||'').trim().toLowerCase()===name.toLowerCase()),name})),rpe:rpe===''?null:Number(rpe),condition,good,coaching_note:note,next_goal:next,video_url:video||null};
  const {error:updateError}=await supabaseClient.from('withai_app_training_sessions').update(payload).eq('id',id);
  if(updateError){msg('수정 실패: '+updateError.message);return;}
  msg('수업일지를 수정했습니다. 회원 화면에도 변경 내용이 반영됩니다.');
