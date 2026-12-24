@@ -63,7 +63,7 @@ textarea{min-height:76px;resize:vertical}.field label{display:block;font-size:12
 .meal-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-top:1px solid #eef1f4}.meal-item strong{font-size:12px}.meal-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.meal-item .meal-cal{white-space:nowrap;font-weight:800;font-size:12px}
 .diet-empty{border:1px dashed #d9dfe6;border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 .diet-toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.diet-toolbar .field{flex:1;min-width:150px}
-.diet-target-note{background:#fff9dc;border-radius:10px;padding:11px 13px;font-size:11px;color:#6f5d0a;line-height:1.6;margin-top:12px}
+.simple-diet-day{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.simple-diet-meal{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}.simple-diet-meal h3{font-size:13px;margin:0 0 8px}.simple-diet-meal ul{padding-left:17px;margin:0;font-size:12px;line-height:1.8}.simple-diet-meal .meal-total{font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12px}.simple-diet-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.simple-diet-summary span{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11px}.simple-diet-notice{margin-top:10px;padding:10px;border-radius:9px;background:#fff8e7;font-size:11px;line-height:1.6}@media(max-width:680px){.simple-diet-day{grid-template-columns:1fr}}.diet-target-note{background:#fff9dc;border-radius:10px;padding:11px 13px;font-size:11px;color:#6f5d0a;line-height:1.6;margin-top:12px}
 @media(max-width:900px){.diet-layout{grid-template-columns:1fr}.diet-hero{grid-template-columns:1fr}.diet-hero .hero-kcal{text-align:left}}
 @media(max-width:600px){.diet-fields{grid-template-columns:1fr}.diet-fields .field.full{grid-column:auto}.diet-summary-grid{grid-template-columns:1fr 1fr}.diet-stat:first-child{grid-column:1/-1}.diet-preview-grid{grid-template-columns:repeat(2,1fr)}.diet-panel{padding:14px}.diet-hero{padding:18px}}
 
@@ -690,6 +690,12 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
   <div id="dietSummary" style="margin-top:15px"></div>
   <div class="diet-target-note" id="dietTargetNote">회원의 나이·성별·키·체중을 등록하면 영양 목표 참고값을 계산할 수 있습니다.</div>
  </div>
+</div>
+<div class="diet-panel" id="simpleDietPlanPanel" style="margin-top:14px">
+ <div class="diet-panel-head"><div><div class="diet-kicker">03 · SIMPLE MEAL PLAN</div><h2>간편 식단표 만들기</h2></div><span class="tag green">하루 3끼 · 한 달 반복형</span></div>
+ <p class="tiny">선택한 회원의 하루 섭취 목표 열량을 기준으로 닭가슴살·고구마·밥·계란·두부·채소 등 구하기 쉬운 재료만 사용해 3끼 식단을 계산합니다. 같은 기본 식단을 반복해 장보기와 준비 부담을 줄입니다.</p>
+ <div class="diet-toolbar"><div class="field"><label>식단 제공 회원</label><select id="simpleDietMember" onchange="renderSimpleDietPlan()"></select></div><button class="diet-btn" type="button" onclick="generateSimpleDietPlan()">회원 목표로 식단 계산</button><button class="diet-btn secondary" type="button" onclick="copySimpleDietPlan()">식단표 복사</button></div>
+ <div id="simpleDietPlanOutput" class="diet-empty" style="margin-top:12px">회원을 선택하고 식단 계산을 누르면 아침·점심·저녁 식단과 총열량이 표시됩니다.</div>
 </div>
 <div class="diet-panel" style="margin-top:14px">
  <div class="diet-panel-head"><div><div class="diet-kicker">03 · FOOD DIARY</div><h2>식사별 기록</h2></div><span class="tiny">선택한 날짜의 식단</span></div>
