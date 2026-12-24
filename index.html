@@ -520,6 +520,27 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
     <div class="field full"><label>선택한 음식과 섭취량</label><div id="memberMealSelected" class="member-meal-selected"><span class="tiny">아직 선택한 음식이 없습니다.</span></div></div>
     <div class="field full"><label>메모 (선택)</label><input id="memberMealNote" placeholder="예: 국물은 적게, 반찬은 절반 섭취"></div>
    </div><div id="memberMealPreview" class="member-preview"></div><div class="btnrow"><button class="btn primary" type="button" onclick="saveMemberMeal()">식단 기록 저장</button></div></div>
+   <div class="member-panel" id="memberDietPlannerPanel">
+    <div class="member-panel-title"><div><h2>간단식단구성</h2><p>하루 목표 열량과 회원이 입력한 제한사항을 반영해 3끼 식단을 제안합니다.</p></div></div>
+    <div class="formgrid">
+     <div class="field full"><label>알레르기 / 섭취하면 안 되는 음식</label><input id="memberDietAllergies" placeholder="예: 땅콩, 새우, 우유"></div>
+     <div class="field full"><label>피하고 싶은 음식 / 선호사항</label><input id="memberDietAvoid" placeholder="예: 닭가슴살 제외, 생선 선호, 유제품 제외"></div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" onclick="generateMemberDietPlan('simple')">간단식단구성 만들기</button><button class="btn" type="button" onclick="generateMemberDietPlan('tailored')">제한사항 반영 식단 만들기</button></div>
+    <div class="field" style="margin-top:12px"><label>간단식단구성 · 자유롭게 수정 가능</label><textarea id="memberSimpleDietText" rows="9" placeholder="간단식단구성을 생성하면 이곳에 표시됩니다. 직접 수정할 수 있습니다."></textarea></div>
+    <div class="field"><label>제한사항 반영 식단 · 자유롭게 수정 가능</label><textarea id="memberTailoredDietText" rows="9" placeholder="알레르기·기피 음식 등을 반영한 식단을 생성하면 이곳에 표시됩니다. 직접 수정할 수 있습니다."></textarea></div>
+    <div class="btnrow"><button class="btn primary" type="button" onclick="saveMemberDietPlan()">식단 저장하기</button><span class="tiny" id="memberDietPlanStatus">저장한 식단은 다음 로그인에도 표시됩니다.</span></div>
+    <div class="tiny" id="memberDietTargetNote"></div>
+   </div>
+   <div class="member-panel" id="memberCoachingQuestionsPanel">
+    <div class="member-panel-title"><div><h2>운동 · 식단 문의</h2><p>운동이나 식단에 관한 질문을 관리자에게 남기고 답변을 확인할 수 있습니다.</p></div></div>
+    <div class="formgrid">
+     <div class="field"><label>문의 분야</label><select id="memberQuestionCategory"><option value="diet">식단 문의</option><option value="exercise">운동 문의</option></select></div>
+     <div class="field full"><label>문의 내용</label><textarea id="memberQuestionBody" rows="4" placeholder="궁금한 점이나 어려운 점을 자세히 적어주세요."></textarea></div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" onclick="submitMemberQuestion()">관리자에게 문의 보내기</button></div>
+    <div id="memberQuestionHistory" style="margin-top:14px"><div class="empty">문의 내역을 불러오는 중입니다.</div></div>
+   </div>
    <div class="member-panel"><h2>오늘의 영양 섭취 현황</h2><div id="memberMealHistory"></div></div>
   </section>
   <section id="memberView-lessons" class="member-view hidden">
@@ -701,6 +722,11 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
  <div class="diet-panel-head"><div><div class="diet-kicker">03 · FOOD DIARY</div><h2>식사별 기록</h2></div><span class="tiny">선택한 날짜의 식단</span></div>
  <div id="dietRecords"></div>
 </div>
+<div class="diet-panel" id="adminMemberQuestionPanel" style="margin-top:14px">
+ <div class="diet-panel-head"><div><div class="diet-kicker">04 · MEMBER SUPPORT</div><h2>회원 운동 · 식단 문의</h2></div><span class="tag amber">관리자 답변</span></div>
+ <p class="tiny">회원 앱에서 접수된 운동·식단 문의를 확인하고 답변을 작성합니다.</p>
+ <div id="adminMemberQuestionList"><div class="diet-empty">문의 내역을 불러오는 중입니다.</div></div>
+</div>
 <div class="tiny" style="margin:12px 2px">영양 목표는 참고용 추정치이며 질환, 임신·수유, 섭식장애 이력, 약물 복용 등 개인 건강 상태에 따라 전문가의 조정이 필요합니다. 자동 계산값은 의료적 진단이나 처방이 아닙니다.</div>
 </section>
 
@@ -784,7 +810,7 @@ function renderAnalytics(){var payments=db.payments||[],ym=localDateString(new D
 function deletePayment(id){if(!confirm('결제 내역을 삭제할까요?'))return;db.payments=(db.payments||[]).filter(function(p){return p.id!==id});persist();renderAnalytics()}
 function initNewPages(){var today=localDateString(new Date());['calDate','calFilterDate','measureDate','payDate'].forEach(function(id){if($(id)&&!$(id).value)$(id).value=today});['calMember','measureMember','progressMember','payMember'].forEach(fillSelectFor);renderCalendar();renderMembership();renderProgress();renderAlerts();renderAnalytics()}
 
-function go(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='members')renderMembers();if(p==='session')fillMemberSelect('sMember');if(p==='history'){fillMemberSelect('hMember');renderHistory()}if(p==='library'){renderLibrary();renderMemberExerciseGuideAdmin();}if(p==='diet'){fillMemberSelect('dMember');fillMemberSelect('dViewMember');let today=new Date().toISOString().slice(0,10);if(!$('dDate').value)$('dDate').value=today;if(!$('dViewDate').value)$('dViewDate').value=today;if(!$('dViewMember').value)$('dViewMember').value=$('dMember').value;initDietUI();updateDietPreview();renderDiet()}if(p==='report'){fillReportSelect();renderReport()}if(p==='trainerAdmin')loadAdminTrainerAdmin();if(p==='calendar'){initNewPages();loadAdminAllMemberActivity();loadStaffCalendar()}if(['membership','progress','alerts','analytics'].includes(p))initNewPages()}
+function go(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='members')renderMembers();if(p==='session')fillMemberSelect('sMember');if(p==='history'){fillMemberSelect('hMember');renderHistory()}if(p==='library'){renderLibrary();renderMemberExerciseGuideAdmin();}if(p==='diet'){fillMemberSelect('dMember');fillMemberSelect('dViewMember');loadAdminMemberQuestions();let today=new Date().toISOString().slice(0,10);if(!$('dDate').value)$('dDate').value=today;if(!$('dViewDate').value)$('dViewDate').value=today;if(!$('dViewMember').value)$('dViewMember').value=$('dMember').value;initDietUI();updateDietPreview();renderDiet()}if(p==='report'){fillReportSelect();renderReport()}if(p==='trainerAdmin')loadAdminTrainerAdmin();if(p==='calendar'){initNewPages();loadAdminAllMemberActivity();loadStaffCalendar()}if(['membership','progress','alerts','analytics'].includes(p))initNewPages()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 function refreshAll(){renderDashboard();renderMembers();renderLibrary();fillMemberSelect('sMember');fillMemberSelect('hMember');fillMemberSelect('dMember');fillMemberSelect('dViewMember');fillReportSelect();renderHistory();renderReport();if(!document.getElementById('diet').classList.contains('hidden'))renderDiet();if(['calendar','membership','progress','alerts','analytics'].some(function(p){return !$(p).classList.contains('hidden')}))initNewPages()}
 function renderDashboard(){document.getElementById('mCount').textContent=db.members.length+'명';document.getElementById('sCount').textContent=db.sessions.length+'회';let now=new Date(),ym=now.toISOString().slice(0,7);document.getElementById('monthCount').textContent=db.sessions.filter(s=>(s.date||'').startsWith(ym)).length+'회';document.getElementById('libCount').textContent=db.library.length+'개';let rows=db.sessions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,7);document.getElementById('recentSessions').innerHTML=rows.length?`<table><thead><tr><th>날짜</th><th>회원</th><th>운동</th><th>회차</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(member(s.memberId)?.name||'삭제 회원')}</td><td>${esc(s.part)}</td><td>${esc(s.no)}회</td></tr>`).join('')}</tbody></table>`:'<div class="empty">아직 레슨 기록이 없습니다.</div>'}
@@ -1661,6 +1687,7 @@ function renderMemberPortal(payload){
  const sortedPersonal=personal.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  renderMemberExerciseHistory();
  renderMemberMealHistory(memberLocalDate());
+ loadMemberCoachingHub();
  const foodSelect=$('memberMealFood');if(foodSelect&&!foodSelect.options.length){foodSelect.innerHTML=DIET_FOODS.map((f,i)=>'<option value="'+i+'">'+safeText(f.name)+'</option>').join('');}
  const homeNutrition=$('memberHomeNutrition');if(homeNutrition){const hk=Math.round(sum('kcal')),goal=targets.kcal||0,pct=goal?Math.min(100,Math.round(hk/goal*100)):0;homeNutrition.innerHTML='<div class="diet-summary-grid"><div class="diet-stat"><div class="name">섭취 열량</div><strong>'+hk.toLocaleString()+' kcal</strong><small>목표 '+(goal?goal.toLocaleString()+' kcal':'신체정보 입력 필요')+'</small><div class="diet-progress"><span style="width:'+pct+'%"></span></div></div><div class="diet-stat"><div class="name">단백질</div><strong>'+Math.round(sum('protein'))+'g</strong><small>목표 '+(targets.protein||'-')+'g</small></div><div class="diet-stat"><div class="name">탄수화물 / 지방</div><strong>'+Math.round(sum('carbs'))+' / '+Math.round(sum('fat'))+'g</strong><small>오늘 기록 기준</small></div></div>';}
  const homeLesson=$('memberHomeLesson');if(homeLesson){const latest=sortedSessions[0];homeLesson.innerHTML=latest?'<b>'+safeText(latest.date||'')+' · '+safeText(latest.part||'전신')+' · '+safeText(latest.no||'')+'회차</b><p class="tiny" style="margin-top:7px">'+safeText(latest.note||latest.good||'트레이너가 공유한 레슨 기록이 있습니다.')+'</p>':'<div class="empty">아직 공유된 레슨 일지가 없습니다.</div>'; }
@@ -1730,6 +1757,78 @@ async function saveMemberMeasurement(){
 }
 let selectedMemberFoods=new Map();
  let selectedMemberCustomFoods=new Map();
+let memberCoachingHubData={plan:null,questions:[]};
+async function loadMemberCoachingHub(){
+ try{const data=await memberPortalRpc('withai_member_get_coaching_hub',{});
+  memberCoachingHubData={plan:data.plan||null,questions:Array.isArray(data.questions)?data.questions:[]};
+  const p=data.plan||{},r=p.restrictions||{};
+  if($('memberDietAllergies'))$('memberDietAllergies').value=r.allergies||'';
+  if($('memberDietAvoid'))$('memberDietAvoid').value=r.avoid||'';
+  if($('memberSimpleDietText'))$('memberSimpleDietText').value=p.simple_text||'';
+  if($('memberTailoredDietText'))$('memberTailoredDietText').value=p.tailored_text||'';
+  if($('memberDietTargetNote'))$('memberDietTargetNote').textContent='하루 목표 열량: '+(nutritionTargets(memberPortalPayload?.member||{}).kcal||'신체정보 입력 필요')+' kcal · 저장한 식단은 회원 계정에 보관됩니다.';
+  if($('memberDietPlanStatus'))$('memberDietPlanStatus').textContent=p.updated_at?'마지막 저장: '+new Date(p.updated_at).toLocaleString('ko-KR'):'아직 저장된 식단이 없습니다.';
+  renderMemberQuestionHistory();
+ }catch(e){if($('memberDietPlanStatus'))$('memberDietPlanStatus').textContent='식단/문의 기능의 서버 SQL 적용이 필요합니다.';if($('memberQuestionHistory'))$('memberQuestionHistory').innerHTML='<div class="empty">문의 기능을 불러오지 못했습니다. 센터에 문의해 주세요.</div>';console.warn('회원 식단/문의 조회:',e.message||e);}
+}
+function generateMemberDietPlan(kind){
+ const m=memberPortalPayload?.member||{},target=nutritionTargets(m).kcal;
+ if(!target){alert('식단을 계산하려면 내 정보에서 성별·나이·키·체중을 먼저 입력해 주세요.');return;}
+ const allergies=($('memberDietAllergies')?.value||'').trim(),avoid=($('memberDietAvoid')?.value||'').trim();
+ const blocked=(allergies+','+avoid).split(/[,，、]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const meals=[{name:'아침',foods:[['계란',100],['고구마',150],['그릭요거트(무가당)',100],['바나나',80]]},{name:'점심',foods:[['닭가슴살',150],['현미밥',180],['브로콜리',100],['올리브유',5]]},{name:'저녁',foods:[['두부',150],['닭가슴살',100],['고구마',150],['양배추',100]]}];
+ const base=meals.reduce((s,mx)=>s+mx.foods.reduce((v,[n,g])=>{const f=DIET_FOODS.find(z=>z.name===n);return v+(f?f.kcal*g/100:0)},0),0);
+ const factor=Math.max(.65,Math.min(1.5,target/base));
+ const round5=n=>Math.max(5,Math.round(n/5)*5);
+ let total=0,lines=['['+m.name+' 회원님 · '+(kind==='simple'?'간단 3끼 식단':'제한사항 반영 3끼 식단')+']','목표 열량 약 '+Math.round(target)+' kcal',''];
+ meals.forEach(meal=>{
+  lines.push(meal.name);
+  meal.foods.forEach(([name,g])=>{
+   const excluded=kind==='tailored'&&blocked.some(x=>x&&name.toLowerCase().includes(x));
+   if(excluded){lines.push('- 제외: '+name+' (입력한 제한사항 반영)');return;}
+   const f=DIET_FOODS.find(z=>z.name===name),grams=round5(g*factor);
+   if(f){total+=f.kcal*grams/100;lines.push('- '+name+' '+grams+'g · '+Math.round(f.kcal*grams/100)+' kcal');}
+  });
+  lines.push('');
+ });
+ lines.push('식단 합계 약 '+Math.round(total)+' kcal');
+ lines.push('주의: 입력된 제한사항을 기준으로 자동 제외한 참고안입니다. 심한 알레르기나 질환·약물 관련 제한은 반드시 담당 전문가와 확인하고, 아래 내용을 회원이 직접 수정한 뒤 저장하세요.');
+ const output=lines.join('\n');
+ if(kind==='simple')$('memberSimpleDietText').value=output;else $('memberTailoredDietText').value=output;
+}
+async function saveMemberDietPlan(){
+ try{
+  const simple=$('memberSimpleDietText').value.trim(),tailored=$('memberTailoredDietText').value.trim();
+  if(!simple&&!tailored)throw new Error('먼저 식단을 생성하거나 내용을 입력해 주세요.');
+  const restrictions={allergies:$('memberDietAllergies').value.trim(),avoid:$('memberDietAvoid').value.trim()};
+  const data=await memberPortalRpc('withai_member_save_diet_plan',{p_plan:{simple_text:simple,tailored_text:tailored,restrictions}});
+  memberCoachingHubData.plan=data.plan||{simple_text:simple,tailored_text:tailored,restrictions};
+  if($('memberDietPlanStatus'))$('memberDietPlanStatus').textContent='저장되었습니다.';
+  alert('식단이 회원 계정에 저장되었습니다.');
+ }catch(e){alert('식단 저장 실패: '+(e.message||e)+' · 식단/문의 SQL을 적용했는지 확인해 주세요.');}
+}
+function renderMemberQuestionHistory(){
+ const root=$('memberQuestionHistory');if(!root)return;
+ const rows=memberCoachingHubData.questions||[];
+ root.innerHTML=rows.length?'<h3>내 문의 내역</h3>'+rows.map(q=>'<div class="member-panel" style="margin:8px 0;background:#f8fafc"><b>'+safeText(q.category==='exercise'?'운동 문의':'식단 문의')+' · '+safeText(q.status==='answered'?'답변 완료':'답변 대기')+'</b><p style="white-space:pre-wrap">'+safeText(q.body)+'</p><small class="tiny">'+safeText(q.created_at?new Date(q.created_at).toLocaleString('ko-KR'):'')+'</small>'+(q.reply?'<div style="margin-top:10px;padding-top:10px;border-top:1px solid #ddd"><b>관리자 답변</b><p style="white-space:pre-wrap">'+safeText(q.reply)+'</p></div>':'')+'</div>').join(''):'<div class="empty">아직 문의한 내용이 없습니다.</div>';
+}
+async function submitMemberQuestion(){
+ try{const body=$('memberQuestionBody').value.trim(),category=$('memberQuestionCategory').value;
+  if(!body)throw new Error('문의 내용을 입력해 주세요.');
+  await memberPortalRpc('withai_member_submit_question',{p_category:category,p_body:body});
+  $('memberQuestionBody').value='';await loadMemberCoachingHub();alert('관리자에게 문의를 전달했습니다.');
+ }catch(e){alert('문의 전송 실패: '+(e.message||e)+' · 식단/문의 SQL을 적용했는지 확인해 주세요.');}
+}
+async function loadAdminMemberQuestions(){
+ const root=$('adminMemberQuestionList');if(!root)return;
+ try{const data=await supabaseClient.rpc('withai_admin_get_coaching_hub');if(data.error)throw data.error;if(!data.data?.ok)throw new Error(data.data?.message||'문의 조회 실패');
+  const rows=data.data.questions||[];
+  root.innerHTML=rows.length?rows.map(q=>'<div class="member-panel" style="margin:10px 0"><b>'+safeText(q.member_name||'회원')+' · '+safeText(q.category==='exercise'?'운동 문의':'식단 문의')+' · '+safeText(q.status==='answered'?'답변 완료':'답변 대기')+'</b><p style="white-space:pre-wrap">'+safeText(q.body)+'</p><small class="tiny">'+safeText(q.created_at?new Date(q.created_at).toLocaleString('ko-KR'):'')+'</small><textarea id="adminQuestionReply_'+q.id+'" rows="3" placeholder="회원에게 전달할 답변을 입력하세요.">'+safeText(q.reply||'')+'</textarea><div class="btnrow"><button class="btn primary" type="button" onclick="replyMemberQuestion('+Number(q.id)+')">답변 저장</button></div></div>').join(''):'<div class="diet-empty">접수된 문의가 없습니다.</div>';
+ }catch(e){root.innerHTML='<div class="diet-empty">문의함 조회 실패: '+safeText(e.message||e)+' · SQL 적용 여부를 확인해 주세요.</div>';}
+}
+async function replyMemberQuestion(id){
+ try{const reply=$('adminQuestionReply_'+id)?.value.trim();if(!reply)throw new Error('답변 내용을 입력해 주세요.');const {data,error}=await supabaseClient.rpc('withai_admin_reply_coaching_question',{p_question_id:id,p_reply:reply});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'답변 저장 실패');await loadAdminMemberQuestions();msg('회원 문의에 답변했습니다.');}catch(e){msg('답변 저장 실패: '+(e.message||e));}
+}
 function renderMemberMealHistory(date){
  const root=$('memberMealHistory');if(!root)return;
  const meals=(memberPortalPayload?.meals||[]),dayMeals=meals.filter(x=>x.date===date);
