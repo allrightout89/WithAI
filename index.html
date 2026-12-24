@@ -422,7 +422,7 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 }
 
 
-.member-weekly-diet-wrap{margin-top:10px;overflow-x:auto;border:1px solid var(--line);border-radius:10px}.member-weekly-diet-table{width:100%;min-width:1050px;border-collapse:collapse;font-size:11px;table-layout:fixed}.member-weekly-diet-table th,.member-weekly-diet-table td{border:1px solid var(--line);padding:9px 8px;vertical-align:top;line-height:1.6;white-space:normal}.member-weekly-diet-table thead th,.member-weekly-diet-table tbody th{background:#f5f7f9;font-weight:800;text-align:center}.member-weekly-diet-table td{min-width:130px}
+.member-weekly-diet-wrap{margin-top:10px;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px}.member-weekly-diet-table{width:100%;min-width:0;border-collapse:collapse;font-size:11px;table-layout:fixed}.member-weekly-diet-table th,.member-weekly-diet-table td{border:1px solid var(--line);padding:7px 6px;vertical-align:top;line-height:1.5;white-space:normal;overflow-wrap:anywhere}.member-weekly-diet-table thead th,.member-weekly-diet-table tbody th{background:#f5f7f9;font-weight:800;text-align:center}.member-weekly-diet-table th:first-child{width:62px}.member-weekly-diet-table th:last-child,.member-weekly-diet-table td:last-child{width:78px;text-align:center}.member-weekly-diet-table td{font-size:10px}@media(max-width:600px){.member-weekly-diet-table{font-size:10px}.member-weekly-diet-table th,.member-weekly-diet-table td{padding:5px 3px;line-height:1.4}.member-weekly-diet-table th:first-child{width:48px}.member-weekly-diet-table th:last-child,.member-weekly-diet-table td:last-child{width:56px}.member-weekly-diet-table td{font-size:9px}}
 </style></head>
 <body>
 <header><div class="brand">WithAi <small>FITNESS MANAGEMENT SYSTEM · 내 몸 공작소</small></div><div class="topright"><span class="badge">CENTER WORKSPACE</span><span id="userLabel" style="font-size:12px;color:#cbd5e1">로그인 필요</span><button class="btn" id="logoutBtn" type="button" style="display:none">로그아웃</button></div></header>
@@ -1844,10 +1844,9 @@ function generateMemberDietPlan(kind){
  const output=lines.join('\\n');
  const tableHost=$(kind==='simple'?'memberSimpleDietTable':'memberTailoredDietTable');
  if(tableHost){
-  const header='<thead><tr><th>식사</th>'+days.map(d=>'<th>'+d+'</th>').join('')+'</tr></thead>';
-  const body=['아침','점심','저녁'].map((label,index)=>'<tr><th>'+label+'</th>'+weekly.map(day=>'<td>'+day[index].replaceAll('**','')+'</td>').join('')+'</tr>').join('');
-  const totals='<tr><th>하루 합계</th>'+weeklyTotals.map(v=>'<td><strong>'+v+' kcal</strong></td>').join('')+'</tr>';
-  tableHost.innerHTML='<table class="member-weekly-diet-table">'+header+'<tbody>'+body+totals+'</tbody></table>';
+  const header='<thead><tr><th>요일</th><th>아침</th><th>점심</th><th>저녁</th><th>하루 합계</th></tr></thead>';
+  const body=weekly.map((day,index)=>'<tr><th>'+days[index]+'</th>'+day.map(meal=>'<td>'+meal.replaceAll('**','')+'</td>').join('')+'<td><strong>'+weeklyTotals[index]+' kcal</strong></td></tr>').join('');
+  tableHost.innerHTML='<table class="member-weekly-diet-table">'+header+'<tbody>'+body+'</tbody></table>';
  }
  if(kind==='simple')$('memberSimpleDietText').value=output;else $('memberTailoredDietText').value=output;
 }
