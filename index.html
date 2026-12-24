@@ -978,7 +978,7 @@ addExercise({name:'랫풀다운',weight:20,reps:12,sets:3,rest:60});addExercise(
 refreshAll();
 
 // 식단 화면의 음식 빠른 선택과 실시간 영양 미리보기 초기화
-window.addEventListener('DOMContentLoaded',()=>{initDietUI();updateDietPreview();});
+window.addEventListener('DOMContentLoaded',()=>{initDietUI();updateDietPreview();renderSimpleDietPlan();});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1407,6 +1407,7 @@ function progressRow(label,val,target,unit){
 }
 function renderDiet(){
  let mid=document.getElementById('dViewMember')?.value||document.getElementById('dMember')?.value;
+ if($('simpleDietMember')&&mid&&$('simpleDietMember').value!==mid)$('simpleDietMember').value=mid;
  let date=document.getElementById('dViewDate')?.value||new Date().toISOString().slice(0,10);
  let m=member(mid),list=(db.meals||[]).filter(x=>x.memberId===mid&&x.date===date);
  let sum=k=>list.reduce((a,x)=>a+(Number(x[k])||0),0),kcal=sum('kcal'),protein=sum('protein'),carbs=sum('carbs'),fat=sum('fat');
