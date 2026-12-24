@@ -1781,11 +1781,30 @@ function generateMemberDietPlan(kind){
  const m=memberPortalPayload?.member||{},target=nutritionTargets(m).kcal;
  if(!target){alert('식단을 계산하려면 내 정보에서 성별·나이·키·체중을 먼저 입력해 주세요.');return;}
  const allergies=($('memberDietAllergies')?.value||'').trim(),avoid=($('memberDietAvoid')?.value||'').trim(),lifestyle=($('memberLifestyleRestrictions')?.value||'').trim();
- const blocked=(allergies+','+avoid).split(/[,，、]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const blockedRaw=(allergies+','+avoid).split(/[,，、;；\\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const foodAliases={
+  '유제품':['우유','요거트','그릭요거트','치즈','코티지치즈','두유'],
+  '우유':['우유','저지방 우유','요거트','그릭요거트','치즈','코티지치즈'],
+  '유당':['우유','요거트','그릭요거트','치즈','코티지치즈'],
+  '견과류':['아몬드','호두','땅콩','캐슈넛'],
+  '밀가루':['통밀빵','빵','그래놀라','오트밀'],
+  '글루텐':['통밀빵','빵','그래놀라','오트밀'],
+  '해산물':['연어','참치','삼치','고등어','대구','새우','오징어','문어','조개','굴'],
+  '생선':['연어','참치','삼치','고등어','대구'],
+  '콩':['두부','순두부','두유','콩나물'],
+  '계란':['계란','달걀']
+ };
+ const blocked=blockedRaw.flatMap(x=>[x,...(foodAliases[x]||[])]).filter(Boolean);
  const days=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
- const noMealDays=days.map((d,i)=>({d,i})).filter(({d,i})=>new RegExp('(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일)[^。.!?\\n]{0,24}(?:식단[^。.!?\\n]{0,10}(?:안|없|제공하지|필요 없|싶지 않)|식사[^。.!?\\n]{0,10}(?:안|없|제외|싶지 않))|(?:식단[^。.!?\\n]{0,12}(?:안|없|제공하지|필요 없|싶지 않))[^。.!?\\n]{0,18}(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일)','i').test(lifestyle)).map(x=>x.i);
- if(/주말[^。.!?\\n]{0,24}(?:식단|식사)[^。.!?\\n]{0,12}(?:안|없|제공하지|필요 없|싶지 않)|(?:식단|식사)[^。.!?\\n]{0,18}(?:안|없|제공하지|필요 없|싶지 않)[^。.!?\\n]{0,18}주말/i.test(lifestyle))noMealDays.push(5,6);
- const noMealSlots=['아침','점심','저녁'].filter(meal=>new RegExp(meal+'[^。.!?\\n]{0,18}(?:안 먹|제외|없|생략|필요 없|먹고 싶지 않)|'+meal+' 식단[^。.!?\\n]{0,12}(?:안|제외|없|생략|싶지 않)','i').test(lifestyle));
+ const sentences=lifestyle.toLowerCase().split(/[\\n.!?。！？;；]+/).map(x=>x.trim()).filter(Boolean);
+ const hasFoodRestriction=sentence=>/(식단|식사|끼니|아침|점심|저녁|먹|음식)/.test(sentence)&&/(안|않|못|제외|빼|생략|쉬|필요 없|원하지|싶지|하지 말|금지|어렵)/.test(sentence);
+ const noMealDays=[];
+ sentences.forEach(sentence=>{
+  if(!hasFoodRestriction(sentence))return;
+  if(/주말|토요일과 일요일|토요일 및 일요일|토·일|토일/.test(sentence)){noMealDays.push(5,6);return;}
+  days.forEach((day,index)=>{const short=['월','화','수','목','금','토','일'][index];if(sentence.includes(day)||new RegExp(short+'(?:요일)?').test(sentence))noMealDays.push(index);});
+ });
+ const noMealSlots=['아침','점심','저녁'].filter(meal=>sentences.some(sentence=>sentence.includes(meal)&&hasFoodRestriction(sentence)));
  const weekly=[
   [
    [['계란',100],['통밀빵',60],['토마토',100],['그릭요거트(무가당)',100]],
