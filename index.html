@@ -1418,6 +1418,57 @@ function renderDiet(){
  let order=['아침','점심','저녁','간식'],groups=order.map(meal=>{let a=list.filter(x=>x.meal===meal);if(!a.length)return '';let c=a.reduce((s,x)=>s+(Number(x.kcal)||0),0);return '<div class="meal-group"><div class="meal-group-head"><b>'+meal+'</b><span>'+a.length+'개 음식 · '+Math.round(c)+' kcal</span></div>'+a.map(x=>'<div class="meal-item"><div><strong>'+esc(x.food)+'</strong><small>'+x.grams+'g'+(x.note?' · '+esc(x.note):'')+' · 탄 '+Number(x.carbs||0).toFixed(1)+'g / 단 '+Number(x.protein||0).toFixed(1)+'g / 지 '+Number(x.fat||0).toFixed(1)+'g</small></div><div class="meal-cal">'+Math.round(x.kcal)+' kcal <button class="btn danger" style="margin-left:6px;padding:5px 7px" onclick="deleteMeal(&quot;'+x.id+'&quot;)">삭제</button></div></div>').join('')+'</div>'}).join('');
  document.getElementById('dietRecords').innerHTML=groups||'<div class="diet-empty">아직 기록이 없습니다.<br>왼쪽에서 회원과 음식을 선택해 첫 식단을 기록해 보세요.</div>';
 }
+let currentSimpleDietPlanText='';
+function renderSimpleDietPlan(){
+ const select=$('simpleDietMember');if(!select)return;
+ const members=(db.members||[]).filter(m=>m.status!=='종료');
+ const selected=select.value||$('dViewMember')?.value||$('dMember')?.value||'';
+ select.innerHTML='<option value="">회원 선택</option>'+members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join('');
+ if(members.some(m=>String(m.id)===String(selected)))select.value=selected;
+}
+function generateSimpleDietPlan(){
+ renderSimpleDietPlan();
+ const select=$('simpleDietMember'),mid=select?.value||$('dViewMember')?.value||$('dMember')?.value,m=member(mid);
+ if(!m){$('simpleDietPlanOutput').innerHTML='<div class="diet-empty">식단을 제공할 회원을 선택해 주세요.</div>';return;}
+ const target=nutritionTargets(m||{}).kcal;
+ if(!target){$('simpleDietPlanOutput').innerHTML='<div class="diet-empty">회원의 성별·나이·키·체중 또는 하루 섭취 목표 열량을 먼저 입력해 주세요.</div>';return;}
+ const template=[
+  {name:'아침',foods:[['계란',100],['고구마',150],['그릭요거트(무가당)',100],['바나나',80]]},
+  {name:'점심',foods:[['닭가슴살',150],['현미밥',180],['브로콜리',100],['올리브유',5]]},
+  {name:'저녁',foods:[['두부',150],['닭가슴살',100],['고구마',150],['양배추',100]]}
+ ];
+ const findFood=name=>DIET_FOODS.find(f=>f.name===name);
+ const base=template.reduce((sum,meal)=>sum+meal.foods.reduce((v,[name,g])=>{const f=findFood(name);return v+(f?Number(f.kcal)*g/100:0)},0),0);
+ const ratio=target/base;
+ const scale=Math.max(.65,Math.min(1.5,ratio));
+ const round5=n=>Math.max(5,Math.round(n/5)*5);
+ let totals={kcal:0,c:0,p:0,f:0};
+ const rendered=template.map(meal=>{
+  let mt={kcal:0,c:0,p:0,f:0};
+  const rows=meal.foods.map(([name,baseGrams])=>{
+   const f=findFood(name),grams=round5(baseGrams*scale),factor=grams/100;
+   if(!f)return '';
+   const kcal=Number(f.kcal)*factor,c=Number(f.c)*factor,p=Number(f.p)*factor,fat=Number(f.f)*factor;
+   mt.kcal+=kcal;mt.c+=c;mt.p+=p;mt.f+=fat;
+   return '<li>'+esc(name)+' <b>'+grams+'g</b></li>';
+  }).join('');
+  Object.keys(totals).forEach(k=>totals[k]+=mt[k]);
+  return '<div class="simple-diet-meal"><h3>'+meal.name+' · '+Math.round(mt.kcal)+' kcal</h3><ul>'+rows+'</ul><div class="meal-total">탄 '+Math.round(mt.c)+'g · 단 '+Math.round(mt.p)+'g · 지 '+Math.round(mt.f)+'g</div></div>';
+ }).join('');
+ const diff=Math.round(totals.kcal-target);
+ const dayNames=['월','화','수','목','금','토','일'];
+ const textLines=['['+m.name+' 회원님 · 한 달 반복형 간편 식단]','하루 목표 '+Math.round(target)+' kcal / 계산 식단 약 '+Math.round(totals.kcal)+' kcal',''];
+ template.forEach(meal=>{textLines.push(meal.name);meal.foods.forEach(([name,g])=>textLines.push('- '+name+' '+round5(g*scale)+'g'));textLines.push('')});
+ textLines.push('하루 합계: '+Math.round(totals.kcal)+' kcal · 탄수화물 '+Math.round(totals.c)+'g · 단백질 '+Math.round(totals.p)+'g · 지방 '+Math.round(totals.f)+'g');
+ textLines.push('월~일 동일 구성으로 반복하는 기본안입니다. 식품 영양정보는 참고값이며 제품과 조리법에 따라 달라집니다.');
+ currentSimpleDietPlanText=textLines.join('\n');
+ $('simpleDietPlanOutput').innerHTML='<div><b>'+esc(m.name)+' 회원님 · 한 달 반복형 기본 식단</b><div class="tiny">월요일부터 일요일까지 같은 3끼 구성을 반복합니다. 식재료 종류를 줄여 장보기와 조리 부담을 낮춘 구성입니다.</div><div class="simple-diet-day">'+rendered+'</div><div class="simple-diet-summary"><span>하루 목표 <b>'+Math.round(target)+' kcal</b></span><span>식단 합계 <b>'+Math.round(totals.kcal)+' kcal</b></span><span>탄수화물 <b>'+Math.round(totals.c)+'g</b></span><span>단백질 <b>'+Math.round(totals.p)+'g</b></span><span>지방 <b>'+Math.round(totals.f)+'g</b></span></div><div class="simple-diet-notice">목표 열량과 식단 계산값 차이: '+(diff>0?'+':'')+diff+' kcal. 현재는 기본 식재료의 양을 비례 조정한 간편 식단 예시입니다. 알레르기, 질환, 음식 선호, 실제 제품 영양표시를 확인하고 트레이너가 회원 상태에 맞게 조정해 주세요. 이 식단은 의료적 처방이 아닙니다.</div></div>';
+}
+async function copySimpleDietPlan(){
+ if(!currentSimpleDietPlanText){generateSimpleDietPlan();if(!currentSimpleDietPlanText)return;}
+ try{await navigator.clipboard.writeText(currentSimpleDietPlanText);msg('식단표를 복사했습니다.');}
+ catch(e){prompt('아래 식단표를 복사해 회원님께 전달해 주세요.',currentSimpleDietPlanText);}
+}
 function deleteMeal(id){if(!confirm('이 식단 기록을 삭제할까요?'))return;db.meals=(db.meals||[]).filter(x=>x.id!==id);persist();msg('식단 기록을 삭제했습니다.')}
 
 // 한국 가정식·외식 메뉴 확장: 아래 값은 조리법과 제품에 따라 달라지는 100g당 참고 추정치입니다.
