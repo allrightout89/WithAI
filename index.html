@@ -1370,9 +1370,9 @@ for(let i=DIET_FOODS.length-1;i>=0;i--){const key=String(DIET_FOODS[i].name||'')
 function nutritionTargets(m){
  let bmr=0;if(m&&m.age&&m.height&&m.weight){bmr=10*Number(m.weight)+6.25*Number(m.height)-5*Number(m.age)+(m.sex==='male'?5:-161)}
  let activity=Number(m?.activityFactor)||1.375,tdee=bmr?Math.round(bmr*activity):0;
- let goalKcal=tdee?(m?.goal==='체중 감량'?Math.max(0,Math.round(tdee-200)):m?.goal==='체중 증가'?Math.round(tdee*1.05):tdee):0;
+ let goalKcal=tdee?(m?.goal==='체중 감량'?Math.max(0,Math.round(tdee-200)):(m?.goal==='근력 향상'||m?.goal==='체중 증가')?Math.round(tdee+200):tdee):0;
  let kcal=Number(m?.calorieTarget)||goalKcal;
- let protein=Number(m?.proteinTarget)||(m?.weight?Math.round(Number(m.weight)*1.6):0);
+ let protein=Number(m?.proteinTarget)||(m?.weight?Math.round(Number(m.weight)*((m?.goal==='근력 향상'||m?.goal==='체중 증가')?2.0:1.6)):0);
  let fat=kcal?Math.round(kcal*.25/9):0,carbs=kcal?Math.max(0,Math.round((kcal-protein*4-fat*9)/4)):0;
  return {bmr:Math.round(bmr),activity,tdee,kcal,protein,carbs,fat,goal:m?.goal||'유지'};
 }
@@ -1415,7 +1415,7 @@ function renderDiet(){
  let kcalPct=t.kcal?Math.min(100,Math.round(kcal/t.kcal*100)):0,kcalGap=t.kcal-Math.round(kcal),kcalStatus=!t.kcal?'목표 미설정':kcalGap>=0?'목표까지 '+kcalGap+' kcal':'목표보다 '+Math.abs(kcalGap)+' kcal 초과';
  document.getElementById('dietHeroKcal').innerHTML=Math.round(kcal)+' <small>kcal 섭취 · 목표 '+(t.kcal?t.kcal+' kcal':'미설정')+'</small>';
  box.innerHTML='<div class="diet-summary-grid"><div class="diet-stat"><div class="name">오늘의 영양 목표 진행률</div><strong>'+kcalPct+'<small style="font-size:11px">%</small></strong><div class="diet-progress"><span style="width:'+kcalPct+'%"></span></div><small>'+kcalStatus+' · '+Math.round(kcal).toLocaleString()+' / '+(t.kcal?t.kcal.toLocaleString():'-')+' kcal</small></div><div class="diet-stat"><div class="name">단백질 섭취</div><strong>'+Math.round(protein)+'g</strong><small>목표 '+(t.protein||'-')+'g</small></div><div class="diet-stat"><div class="name">탄수화물 섭취</div><strong>'+Math.round(carbs)+'g</strong><small>목표 '+(t.carbs||'-')+'g</small></div></div>'+progressRow('단백질',protein,t.protein,'g')+progressRow('탄수화물',carbs,t.carbs,'g')+progressRow('지방',fat,t.fat,'g');
- document.getElementById('dietTargetNote').textContent=t.bmr?'기초대사량 '+t.bmr+' kcal × 활동지수 '+t.activity+' ('+activityLabel(t.activity)+') → 활동소비열량 약 '+Math.max(0,t.tdee-t.bmr)+' kcal · 하루 총소비열량 약 '+t.tdee+' kcal. 기초대사량은 Mifflin-St Jeor 공식으로 추정합니다. '+(t.goal==='체중 감량'?'감량 목표 섭취량은 총소비열량에서 약 200 kcal 낮춘 값입니다.':t.goal==='체중 증가'?'증가 목표 섭취량은 총소비열량보다 약 5% 높게 설정한 참고값입니다.':'유지 목표는 총소비열량을 기준으로 합니다.')+' · 개인차에 따라 조정하세요.':'목표 계산을 위해 회원 정보에서 성별·나이·키·체중과 활동지수를 선택해 주세요. 직접 입력한 하루 열량·단백질 목표가 있으면 자동 계산보다 우선 적용됩니다.';
+ document.getElementById('dietTargetNote').textContent=t.bmr?'기초대사량 '+t.bmr+' kcal × 활동지수 '+t.activity+' ('+activityLabel(t.activity)+') → 활동소비열량 약 '+Math.max(0,t.tdee-t.bmr)+' kcal · 하루 총소비열량 약 '+t.tdee+' kcal. 기초대사량은 Mifflin-St Jeor 공식으로 추정합니다. '+(t.goal==='체중 감량'?'감량 목표 섭취량은 총소비열량에서 약 200 kcal 낮춘 값입니다.':(t.goal==='근력 향상'||t.goal==='체중 증가')?'근력 향상·근육 증가 목표는 총소비열량에 약 200 kcal를 더하고 단백질은 체중 1kg당 약 2.0g을 기준으로 설정합니다.':'유지 목표는 총소비열량을 기준으로 합니다.')+' · 개인차에 따라 조정하세요.':'목표 계산을 위해 회원 정보에서 성별·나이·키·체중과 활동지수를 선택해 주세요. 직접 입력한 하루 열량·단백질 목표가 있으면 자동 계산보다 우선 적용됩니다.';
  let order=['아침','점심','저녁','간식'],groups=order.map(meal=>{let a=list.filter(x=>x.meal===meal);if(!a.length)return '';let c=a.reduce((s,x)=>s+(Number(x.kcal)||0),0);return '<div class="meal-group"><div class="meal-group-head"><b>'+meal+'</b><span>'+a.length+'개 음식 · '+Math.round(c)+' kcal</span></div>'+a.map(x=>'<div class="meal-item"><div><strong>'+esc(x.food)+'</strong><small>'+x.grams+'g'+(x.note?' · '+esc(x.note):'')+' · 탄 '+Number(x.carbs||0).toFixed(1)+'g / 단 '+Number(x.protein||0).toFixed(1)+'g / 지 '+Number(x.fat||0).toFixed(1)+'g</small></div><div class="meal-cal">'+Math.round(x.kcal)+' kcal <button class="btn danger" style="margin-left:6px;padding:5px 7px" onclick="deleteMeal(&quot;'+x.id+'&quot;)">삭제</button></div></div>').join('')+'</div>'}).join('');
  document.getElementById('dietRecords').innerHTML=groups||'<div class="diet-empty">아직 기록이 없습니다.<br>왼쪽에서 회원과 음식을 선택해 첫 식단을 기록해 보세요.</div>';
 }
