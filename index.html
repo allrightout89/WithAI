@@ -1783,8 +1783,9 @@ function generateMemberDietPlan(kind){
  const allergies=($('memberDietAllergies')?.value||'').trim(),avoid=($('memberDietAvoid')?.value||'').trim(),lifestyle=($('memberLifestyleRestrictions')?.value||'').trim();
  const blocked=(allergies+','+avoid).split(/[,，、]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
  const days=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
- const noMealDays=days.map((d,i)=>({d,i})).filter(({d,i})=>new RegExp('(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일|주말)[^。.!?\\n]{0,20}(?:식단[^。.!?\\n]{0,8}(?:안|없|제공하지|필요 없)|식사[^。.!?\\n]{0,8}(?:안|없|제외))|(?:식단[^。.!?\\n]{0,12}(?:안|없|제공하지|필요 없))[^。.!?\\n]{0,15}(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일|주말)','i').test(lifestyle)).map(x=>x.i);
- const noMealSlots=['아침','점심','저녁'].filter(meal=>new RegExp(meal+'[^。.!?\\n]{0,15}(?:안 먹|제외|없|생략|필요 없)|'+meal+' 식단[^。.!?\\n]{0,12}(?:안|제외|없|생략)','i').test(lifestyle));
+ const noMealDays=days.map((d,i)=>({d,i})).filter(({d,i})=>new RegExp('(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일)[^。.!?\\n]{0,24}(?:식단[^。.!?\\n]{0,10}(?:안|없|제공하지|필요 없|싶지 않)|식사[^。.!?\\n]{0,10}(?:안|없|제외|싶지 않))|(?:식단[^。.!?\\n]{0,12}(?:안|없|제공하지|필요 없|싶지 않))[^。.!?\\n]{0,18}(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일)','i').test(lifestyle)).map(x=>x.i);
+ if(/주말[^。.!?\\n]{0,24}(?:식단|식사)[^。.!?\\n]{0,12}(?:안|없|제공하지|필요 없|싶지 않)|(?:식단|식사)[^。.!?\\n]{0,18}(?:안|없|제공하지|필요 없|싶지 않)[^。.!?\\n]{0,18}주말/i.test(lifestyle))noMealDays.push(5,6);
+ const noMealSlots=['아침','점심','저녁'].filter(meal=>new RegExp(meal+'[^。.!?\\n]{0,18}(?:안 먹|제외|없|생략|필요 없|먹고 싶지 않)|'+meal+' 식단[^。.!?\\n]{0,12}(?:안|제외|없|생략|싶지 않)','i').test(lifestyle));
  const weekly=[
   [
    [['계란',100],['통밀빵',60],['토마토',100],['그릭요거트(무가당)',100]],
@@ -1862,7 +1863,7 @@ function generateMemberExerciseSchedule(){
  if(/주말[^。.!?\\n]{0,15}(?:운동.*(?:안|못|불가|어렵)|휴식)|(?:운동.*(?:안|못|불가|어렵)|휴식)[^。.!?\\n]{0,15}주말/i.test(raw))unavailable.push(5,6);
  const lunchBlocked=/(점심|12시|13시|낮 시간)[^。.!?\\n]{0,18}(?:운동.*(?:안|못|불가|어렵)|불가|어렵)|(?:운동.*(?:안|못|불가|어렵)|불가|어렵)[^。.!?\\n]{0,18}(점심|12시|13시|낮 시간)/i.test(raw);
  const time=lunchBlocked?(/저녁|퇴근 후|오후/i.test(raw)?'저녁 시간':'오전 또는 저녁 시간'):/저녁|퇴근 후|오후/i.test(raw)?'저녁 시간':/아침|오전/i.test(raw)?'오전 시간':'가능한 시간대';
- const plan=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'].map((d,i)=>({day:d,activity:unavailable.includes(i)?'휴식 · 회복 및 가벼운 일상 활동':(i===2||i===5?'유산소 · 걷기 또는 실내 자전거 20~30분':'근력운동 · 전신 또는 주요 부위 중심 30~45분')}));
+ const plan=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'].map((d,i)=>({day:d,activity:unavailable.includes(i)||i===6?'휴식 · 회복 및 가벼운 일상 활동':(i===1||i===4?'유산소 · 걷기 또는 실내 자전거 20~30분':'근력운동 · 전신 또는 주요 부위 중심 30~45분')}));
  const host=$('memberLifestyleExercisePlan');if(!host)return;
  host.innerHTML='<div style="font-weight:800;margin-bottom:8px">회원 생활 패턴 반영 주간 운동 일정</div>'+plan.map(x=>'<div style="display:grid;grid-template-columns:65px minmax(0,1fr);gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);line-height:1.65"><b>'+x.day+'</b><span>'+x.activity+'<br><small class="tiny">권장 시간: '+time+'</small></span></div>').join('')+'<p class="tiny" style="margin-top:9px">※ 입력한 요일·시간 제한을 반영한 기본 일정안입니다. 운동 강도와 종목은 통증·질환·운동 수준 및 트레이너 평가에 따라 조정하세요.</p>';
 }
