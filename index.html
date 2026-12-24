@@ -527,8 +527,10 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
     <div class="formgrid">
      <div class="field full"><label>알레르기 / 섭취하면 안 되는 음식</label><input id="memberDietAllergies" placeholder="예: 땅콩, 새우, 우유"></div>
      <div class="field full"><label>피하고 싶은 음식 / 선호사항</label><input id="memberDietAvoid" placeholder="예: 닭가슴살 제외, 생선 선호, 유제품 제외"></div>
+     <div class="field full"><label>생활 패턴 · 식단 및 운동 제한사항</label><textarea id="memberLifestyleRestrictions" rows="4" placeholder="예: 주말에는 식단을 제공하지 말아 주세요. 점심시간에는 운동하지 않습니다. 화요일은 야근으로 운동이 어렵고, 운동은 평일 저녁에 하고 싶습니다."></textarea><div class="tiny">요일, 식사 시간, 운동 가능 시간, 휴식일, 조리 여건 등을 자유롭게 적어주세요.</div></div>
     </div>
-    <div class="btnrow"><button class="btn primary" type="button" onclick="generateMemberDietPlan('simple')">간단식단구성 만들기</button><button class="btn" type="button" onclick="generateMemberDietPlan('tailored')">제한사항 반영 식단 만들기</button></div>
+    <div class="btnrow"><button class="btn primary" type="button" onclick="generateMemberDietPlan('simple')">간단식단구성 만들기</button><button class="btn" type="button" onclick="generateMemberDietPlan('tailored')">제한사항 반영 식단 만들기</button><button class="btn" type="button" onclick="generateMemberExerciseSchedule()">운동 일정 다시 구성</button></div>
+    <div class="field"><label>생활 패턴 반영 운동 일정</label><div id="memberLifestyleExercisePlan" class="member-weekly-diet-wrap" style="padding:12px"><div class="tiny">생활 패턴을 입력하고 ‘운동 일정 다시 구성’을 눌러주세요.</div></div></div>
     <div class="field" style="margin-top:12px"><label>간단식단구성 · 자유롭게 수정 가능</label><textarea id="memberSimpleDietText" rows="9" placeholder="간단식단구성을 생성하면 이곳에 표시됩니다. 직접 수정할 수 있습니다."></textarea><div id="memberSimpleDietTable" class="member-weekly-diet-wrap"></div></div>
     <div class="field"><label>제한사항 반영 식단 · 자유롭게 수정 가능</label><textarea id="memberTailoredDietText" rows="9" placeholder="알레르기·기피 음식 등을 반영한 식단을 생성하면 이곳에 표시됩니다. 직접 수정할 수 있습니다."></textarea><div id="memberTailoredDietTable" class="member-weekly-diet-wrap"></div></div>
     <div class="btnrow"><button class="btn primary" type="button" onclick="saveMemberDietPlan()">식단 저장하기</button><span class="tiny" id="memberDietPlanStatus">저장한 식단은 다음 로그인에도 표시됩니다.</span></div>
@@ -1766,6 +1768,8 @@ async function loadMemberCoachingHub(){
   const p=data.plan||{},r=p.restrictions||{};
   if($('memberDietAllergies'))$('memberDietAllergies').value=r.allergies||'';
   if($('memberDietAvoid'))$('memberDietAvoid').value=r.avoid||'';
+  if($('memberLifestyleRestrictions'))$('memberLifestyleRestrictions').value=r.lifestyle||'';
+  if(r.lifestyle&&$('memberLifestyleExercisePlan'))generateMemberExerciseSchedule();
   if($('memberSimpleDietText'))$('memberSimpleDietText').value=p.simple_text||'';
   if($('memberTailoredDietText'))$('memberTailoredDietText').value=p.tailored_text||'';
   if($('memberDietTargetNote'))$('memberDietTargetNote').textContent='하루 목표 열량: '+(nutritionTargets(memberPortalPayload?.member||{}).kcal||'신체정보 입력 필요')+' kcal · 저장한 식단은 회원 계정에 보관됩니다.';
@@ -1776,9 +1780,11 @@ async function loadMemberCoachingHub(){
 function generateMemberDietPlan(kind){
  const m=memberPortalPayload?.member||{},target=nutritionTargets(m).kcal;
  if(!target){alert('식단을 계산하려면 내 정보에서 성별·나이·키·체중을 먼저 입력해 주세요.');return;}
- const allergies=($('memberDietAllergies')?.value||'').trim(),avoid=($('memberDietAvoid')?.value||'').trim();
+ const allergies=($('memberDietAllergies')?.value||'').trim(),avoid=($('memberDietAvoid')?.value||'').trim(),lifestyle=($('memberLifestyleRestrictions')?.value||'').trim();
  const blocked=(allergies+','+avoid).split(/[,，、]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
  const days=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+ const noMealDays=days.map((d,i)=>({d,i})).filter(({d,i})=>new RegExp('(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일|주말)[^。.!?\\n]{0,20}(?:식단[^。.!?\\n]{0,8}(?:안|없|제공하지|필요 없)|식사[^。.!?\\n]{0,8}(?:안|없|제외))|(?:식단[^。.!?\\n]{0,12}(?:안|없|제공하지|필요 없))[^。.!?\\n]{0,15}(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일|주말)','i').test(lifestyle)).map(x=>x.i);
+ const noMealSlots=['아침','점심','저녁'].filter(meal=>new RegExp(meal+'[^。.!?\\n]{0,15}(?:안 먹|제외|없|생략|필요 없)|'+meal+' 식단[^。.!?\\n]{0,12}(?:안|제외|없|생략)','i').test(lifestyle));
  const weekly=[
   [
    [['계란',100],['통밀빵',60],['토마토',100],['그릭요거트(무가당)',100]],
@@ -1820,7 +1826,7 @@ function generateMemberDietPlan(kind){
  const lines=['['+m.name+' 회원님 · '+(kind==='simple'?'일주일 간단식단표':'일주일 제한사항 반영 식단표')+']','하루 목표 열량 약 '+Math.round(target)+' kcal','','| 식사 | '+days.join(' | ')+' |','|---|'+days.map(()=>':---:').join('|')+'|'];
  let weeklyTotals=[];
  weekly.forEach((dayMeals,dayIndex)=>{
-  const dayFoods=dayMeals.map(items=>items.filter(([name])=>!(kind==='tailored'&&blocked.some(x=>x&&name.toLowerCase().includes(x)))));
+  const dayFoods=dayMeals.map((items,mealIndex)=>kind==='tailored'&&(noMealDays.includes(dayIndex)||noMealSlots.includes(['아침','점심','저녁'][mealIndex]))?[]:items.filter(([name])=>!(kind==='tailored'&&blocked.some(x=>x&&name.toLowerCase().includes(x)))));
   const base=dayFoods.reduce((sum,items)=>sum+items.reduce((v,[name,g])=>{const f=DIET_FOODS.find(z=>z.name===name);return v+(f?f.kcal*g/100:0)},0),0);
   const factor=base>0?Math.max(.65,Math.min(1.5,target/base)):1;
   const cells=dayFoods.map(items=>{
@@ -1830,7 +1836,7 @@ function generateMemberDietPlan(kind){
     const grams=round5(g*factor),kcal=Math.round(f.kcal*grams/100);mealKcal+=kcal;
     return name+' '+grams+'g ('+kcal+'kcal)';
    }).filter(Boolean);
-   return (foodText.length?foodText.join('\n'):'제한사항에 따라 구성 필요')+'\n끼니 합계 · '+Math.round(mealKcal)+' kcal';
+   return (foodText.length?foodText.join('\\n'):'회원 요청에 따라 식단 제외')+'\\n끼니 합계 · '+Math.round(mealKcal)+' kcal';
   });
   weeklyTotals.push(Math.round(dayFoods.reduce((sum,items)=>sum+items.reduce((v,[name,g])=>{const f=DIET_FOODS.find(z=>z.name===name);return v+(f?f.kcal*round5(g*factor)/100:0)},0),0)));
   weekly[dayIndex]=cells;
@@ -1839,7 +1845,7 @@ function generateMemberDietPlan(kind){
   lines.push('| '+mealName+' | '+weekly.map(day=>day[mealIndex]).join(' | ')+' |');
  });
  lines.push('| 하루 합계 | '+weeklyTotals.map(x=>x+' kcal').join(' |')+' |');
- lines.push('','※ 입력한 제한사항과 식품명 일치 여부를 기준으로 일부 재료를 제외했습니다. 제외된 식품이 있는 경우 하루 목표 열량보다 낮아질 수 있습니다. 식품 알레르기·질환 관련 제한은 반드시 별도로 확인하고, 식단을 검토·수정한 뒤 저장하세요.');
+ lines.push('','※ 회원이 입력한 식사 제외일·식사 시간 및 음식 제한을 반영했습니다. 식사를 제외한 날은 목표 열량이 적용되지 않으며, 식사 제외는 단식 권고가 아닙니다. 식품 알레르기·질환 관련 제한은 반드시 별도로 확인하고 검토·수정한 뒤 저장하세요.');
  lines.push('※ 표는 요일별 아침·점심·저녁을 구분한 편집용 식단안입니다. 식품별 열량은 등록된 식품 데이터 기준의 추정치입니다.');
  const output=lines.join('\\n');
  const tableHost=$(kind==='simple'?'memberSimpleDietTable':'memberTailoredDietTable');
@@ -1850,11 +1856,21 @@ function generateMemberDietPlan(kind){
  }
  if(kind==='simple')$('memberSimpleDietText').value=output;else $('memberTailoredDietText').value=output;
 }
+function generateMemberExerciseSchedule(){
+ const raw=($('memberLifestyleRestrictions')?.value||'').trim();
+ const unavailable=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'].map((d,i)=>({d,i})).filter(({d,i})=>new RegExp('(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일)[^。.!?\\n]{0,22}(?:운동[^。.!?\\n]{0,10}(?:안|못|불가|어렵|쉬)|휴식)|(?:운동[^。.!?\\n]{0,12}(?:안|못|불가|어렵|쉬)|휴식)[^。.!?\\n]{0,18}(?:'+d+'|'+['월','화','수','목','금','토','일'][i]+'요일)','i').test(raw)).map(x=>x.i);
+ if(/주말[^。.!?\\n]{0,15}(?:운동.*(?:안|못|불가|어렵)|휴식)|(?:운동.*(?:안|못|불가|어렵)|휴식)[^。.!?\\n]{0,15}주말/i.test(raw))unavailable.push(5,6);
+ const lunchBlocked=/(점심|12시|13시|낮 시간)[^。.!?\\n]{0,18}(?:운동.*(?:안|못|불가|어렵)|불가|어렵)|(?:운동.*(?:안|못|불가|어렵)|불가|어렵)[^。.!?\\n]{0,18}(점심|12시|13시|낮 시간)/i.test(raw);
+ const time=lunchBlocked?(/저녁|퇴근 후|오후/i.test(raw)?'저녁 시간':'오전 또는 저녁 시간'):/저녁|퇴근 후|오후/i.test(raw)?'저녁 시간':/아침|오전/i.test(raw)?'오전 시간':'가능한 시간대';
+ const plan=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'].map((d,i)=>({day:d,activity:unavailable.includes(i)?'휴식 · 회복 및 가벼운 일상 활동':(i===2||i===5?'유산소 · 걷기 또는 실내 자전거 20~30분':'근력운동 · 전신 또는 주요 부위 중심 30~45분')}));
+ const host=$('memberLifestyleExercisePlan');if(!host)return;
+ host.innerHTML='<div style="font-weight:800;margin-bottom:8px">회원 생활 패턴 반영 주간 운동 일정</div>'+plan.map(x=>'<div style="display:grid;grid-template-columns:65px minmax(0,1fr);gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);line-height:1.65"><b>'+x.day+'</b><span>'+x.activity+'<br><small class="tiny">권장 시간: '+time+'</small></span></div>').join('')+'<p class="tiny" style="margin-top:9px">※ 입력한 요일·시간 제한을 반영한 기본 일정안입니다. 운동 강도와 종목은 통증·질환·운동 수준 및 트레이너 평가에 따라 조정하세요.</p>';
+}
 async function saveMemberDietPlan(){
  try{
   const simple=$('memberSimpleDietText').value.trim(),tailored=$('memberTailoredDietText').value.trim();
   if(!simple&&!tailored)throw new Error('먼저 식단을 생성하거나 내용을 입력해 주세요.');
-  const restrictions={allergies:$('memberDietAllergies').value.trim(),avoid:$('memberDietAvoid').value.trim()};
+  const restrictions={allergies:$('memberDietAllergies').value.trim(),avoid:$('memberDietAvoid').value.trim(),lifestyle:$('memberLifestyleRestrictions')?.value.trim()||''};
   const data=await memberPortalRpc('withai_member_save_diet_plan',{p_plan:{simple_text:simple,tailored_text:tailored,restrictions}});
   memberCoachingHubData.plan=data.plan||{simple_text:simple,tailored_text:tailored,restrictions};
   if($('memberDietPlanStatus'))$('memberDietPlanStatus').textContent='저장되었습니다.';
