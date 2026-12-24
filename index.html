@@ -1776,23 +1776,69 @@ function generateMemberDietPlan(kind){
  if(!target){alert('식단을 계산하려면 내 정보에서 성별·나이·키·체중을 먼저 입력해 주세요.');return;}
  const allergies=($('memberDietAllergies')?.value||'').trim(),avoid=($('memberDietAvoid')?.value||'').trim();
  const blocked=(allergies+','+avoid).split(/[,，、]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
- const meals=[{name:'아침',foods:[['계란',100],['고구마',150],['그릭요거트(무가당)',100],['바나나',80]]},{name:'점심',foods:[['닭가슴살',150],['현미밥',180],['브로콜리',100],['올리브유',5]]},{name:'저녁',foods:[['두부',150],['닭가슴살',100],['고구마',150],['양배추',100]]}];
- const base=meals.reduce((s,mx)=>s+mx.foods.reduce((v,[n,g])=>{const f=DIET_FOODS.find(z=>z.name===n);return v+(f?f.kcal*g/100:0)},0),0);
- const factor=Math.max(.65,Math.min(1.5,target/base));
+ const days=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+ const weekly=[
+  [
+   [['계란',100],['통밀빵',60],['토마토',100],['그릭요거트(무가당)',100]],
+   [['닭가슴살',130],['현미밥',180],['브로콜리',100],['올리브유',5]],
+   [['두부',180],['고구마',150],['양배추',100],['계란',50]]
+  ],
+  [
+   [['오트밀',40],['저지방 우유',200],['바나나',80],['계란',50]],
+   [['소고기 우둔살',120],['잡곡밥',180],['시금치',80],['버섯',80]],
+   [['연어',120],['찐감자',180],['양상추',100],['오이',80]]
+  ],
+  [
+   [['그릭요거트(무가당)',150],['그래놀라',25],['블루베리',80],['계란',50]],
+   [['돼지고기 안심',130],['보리밥',180],['애호박',100],['콩나물',80]],
+   [['닭안심',130],['단호박',180],['브로콜리',100],['토마토',80]]
+  ],
+  [
+   [['삶은 달걀',100],['고구마',150],['두유(무가당)',200],['사과',100]],
+   [['참치(물/기름 제거)',100],['흑미밥',180],['양배추',100],['당근',60]],
+   [['소고기 안심',120],['찐감자',160],['시금치',100],['버섯',80]]
+  ],
+  [
+   [['코티지치즈',100],['통밀빵',60],['키위',100],['계란',50]],
+   [['닭다리살(껍질 제거)',140],['귀리밥',170],['파프리카',80],['브로콜리',80]],
+   [['순두부',180],['현미밥',120],['계란',50],['애호박',100]]
+  ],
+  [
+   [['계란',100],['바나나',80],['오트밀',30],['저지방 우유',150]],
+   [['삼치',130],['잡곡밥',180],['무',100],['시금치',80]],
+   [['돼지 뒷다리살',120],['고구마',150],['양상추',100],['토마토',80]]
+  ],
+  [
+   [['플레인 요거트',150],['사과',100],['아몬드',10],['삶은 달걀',50]],
+   [['소고기 홍두깨살',120],['보리밥',180],['브로콜리',100],['양배추',80]],
+   [['두부',150],['닭가슴살',80],['단호박',150],['오이',100]]
+  ]
+ ];
  const round5=n=>Math.max(5,Math.round(n/5)*5);
- let total=0,lines=['['+m.name+' 회원님 · '+(kind==='simple'?'간단 3끼 식단':'제한사항 반영 3끼 식단')+']','목표 열량 약 '+Math.round(target)+' kcal',''];
- meals.forEach(meal=>{
-  lines.push(meal.name);
-  meal.foods.forEach(([name,g])=>{
-   const excluded=kind==='tailored'&&blocked.some(x=>x&&name.toLowerCase().includes(x));
-   if(excluded){lines.push('- 제외: '+name+' (입력한 제한사항 반영)');return;}
-   const f=DIET_FOODS.find(z=>z.name===name),grams=round5(g*factor);
-   if(f){total+=f.kcal*grams/100;lines.push('- '+name+' '+grams+'g · '+Math.round(f.kcal*grams/100)+' kcal');}
+ const lines=['['+m.name+' 회원님 · '+(kind==='simple'?'일주일 간단식단표':'일주일 제한사항 반영 식단표')+']','하루 목표 열량 약 '+Math.round(target)+' kcal','','| 식사 | '+days.join(' | ')+' |','|---|'+days.map(()=>':---:').join('|')+'|'];
+ let weeklyTotals=[];
+ weekly.forEach((dayMeals,dayIndex)=>{
+  const dayFoods=dayMeals.map(items=>items.filter(([name])=>!(kind==='tailored'&&blocked.some(x=>x&&name.toLowerCase().includes(x)))));
+  const base=dayFoods.reduce((sum,items)=>sum+items.reduce((v,[name,g])=>{const f=DIET_FOODS.find(z=>z.name===name);return v+(f?f.kcal*g/100:0)},0),0);
+  const factor=base>0?Math.max(.65,Math.min(1.5,target/base)):1;
+  const cells=dayFoods.map(items=>{
+   let mealKcal=0;
+   const foodText=items.map(([name,g])=>{
+    const f=DIET_FOODS.find(z=>z.name===name);if(!f)return '';
+    const grams=round5(g*factor),kcal=Math.round(f.kcal*grams/100);mealKcal+=kcal;
+    return name+' '+grams+'g ('+kcal+'kcal)';
+   }).filter(Boolean);
+   return (foodText.length?foodText.join('<br>'):'제한사항에 따라 구성 필요')+'<br>**합계 '+Math.round(mealKcal)+' kcal**';
   });
-  lines.push('');
+  weeklyTotals.push(Math.round(dayFoods.reduce((sum,items)=>sum+items.reduce((v,[name,g])=>{const f=DIET_FOODS.find(z=>z.name===name);return v+(f?f.kcal*round5(g*factor)/100:0)},0),0)));
+  weekly[dayIndex]=cells;
  });
- lines.push('식단 합계 약 '+Math.round(total)+' kcal');
- lines.push('주의: 입력된 제한사항을 기준으로 자동 제외한 참고안입니다. 심한 알레르기나 질환·약물 관련 제한은 반드시 담당 전문가와 확인하고, 아래 내용을 회원이 직접 수정한 뒤 저장하세요.');
+ ['아침','점심','저녁'].forEach((mealName,mealIndex)=>{
+  lines.push('| '+mealName+' | '+weekly.map(day=>day[mealIndex]).join(' | ')+' |');
+ });
+ lines.push('| 하루 합계 | '+weeklyTotals.map(x=>x+' kcal').join(' |')+' |');
+ lines.push('','※ 입력한 제한사항과 식품명 일치 여부를 기준으로 일부 재료를 제외했습니다. 제외된 식품이 있는 경우 하루 목표 열량보다 낮아질 수 있습니다. 식품 알레르기·질환 관련 제한은 반드시 별도로 확인하고, 식단을 검토·수정한 뒤 저장하세요.');
+ lines.push('※ 표는 요일별 아침·점심·저녁을 구분한 편집용 식단안입니다. 식품별 열량은 등록된 식품 데이터 기준의 추정치입니다.');
  const output=lines.join('\n');
  if(kind==='simple')$('memberSimpleDietText').value=output;else $('memberTailoredDietText').value=output;
 }
