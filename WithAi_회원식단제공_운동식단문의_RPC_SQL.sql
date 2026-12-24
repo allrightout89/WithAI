@@ -3,10 +3,11 @@
 -- Supabase SQL Editor에서 1회 실행하세요.
 
 create table if not exists public.withai_member_diet_plans (
-  app_member_id text primary key,
+  app_member_id text not null,
   owner_user_id uuid not null,
   plan jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  primary key(owner_user_id, app_member_id)
 );
 
 create index if not exists withai_member_diet_plans_owner_idx
@@ -57,7 +58,7 @@ begin
     return jsonb_build_object('ok',false,'message','회원 로그인 정보가 만료되었습니다.');
   end if;
 
-  select p.plan into v_plan
+  select p.plan || jsonb_build_object('updated_at',p.updated_at) into v_plan
   from public.withai_member_diet_plans p
   where p.owner_user_id = v_owner and p.app_member_id = v_member_id;
 
@@ -98,7 +99,7 @@ begin
 
   insert into public.withai_member_diet_plans(app_member_id,owner_user_id,plan,updated_at)
   values(v_member_id,v_owner,p_plan,now())
-  on conflict(app_member_id) do update
+  on conflict(owner_user_id,app_member_id) do update
     set owner_user_id=excluded.owner_user_id,plan=excluded.plan,updated_at=now()
   where public.withai_member_diet_plans.owner_user_id=excluded.owner_user_id
   returning plan into v_plan;
