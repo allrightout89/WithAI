@@ -1827,7 +1827,7 @@ function generateMemberDietPlan(kind){
  const lines=['['+m.name+' 회원님 · '+(kind==='simple'?'일주일 간단식단표':'일주일 제한사항 반영 식단표')+']','하루 목표 열량 약 '+Math.round(target)+' kcal','','| 식사 | '+days.join(' | ')+' |','|---|'+days.map(()=>':---:').join('|')+'|'];
  let weeklyTotals=[];
  weekly.forEach((dayMeals,dayIndex)=>{
-  const dayFoods=dayMeals.map((items,mealIndex)=>kind==='tailored'&&(noMealDays.includes(dayIndex)||noMealSlots.includes(['아침','점심','저녁'][mealIndex]))?[]:items.filter(([name])=>!(kind==='tailored'&&blocked.some(x=>x&&name.toLowerCase().includes(x)))));
+  const dayFoods=dayMeals.map((items,mealIndex)=>(noMealDays.includes(dayIndex)||noMealSlots.includes(['아침','점심','저녁'][mealIndex]))?[]:items.filter(([name])=>!blocked.some(x=>x&&name.toLowerCase().includes(x)));
   const base=dayFoods.reduce((sum,items)=>sum+items.reduce((v,[name,g])=>{const f=DIET_FOODS.find(z=>z.name===name);return v+(f?f.kcal*g/100:0)},0),0);
   const factor=base>0?Math.max(.65,Math.min(1.5,target/base)):1;
   const cells=dayFoods.map(items=>{
@@ -1846,7 +1846,7 @@ function generateMemberDietPlan(kind){
   lines.push('| '+mealName+' | '+weekly.map(day=>day[mealIndex]).join(' | ')+' |');
  });
  lines.push('| 하루 합계 | '+weeklyTotals.map(x=>x+' kcal').join(' |')+' |');
- lines.push('','※ 회원이 입력한 식사 제외일·식사 시간 및 음식 제한을 반영했습니다. 식사를 제외한 날은 목표 열량이 적용되지 않으며, 식사 제외는 단식 권고가 아닙니다. 식품 알레르기·질환 관련 제한은 반드시 별도로 확인하고 검토·수정한 뒤 저장하세요.');
+ lines.push('','※ 간단식단구성과 제한사항 반영 식단 모두 회원이 입력한 식사 제외일·식사 시간 및 음식 제한을 반영했습니다. 식사를 제외한 날은 목표 열량이 적용되지 않으며, 식사 제외는 단식 권고가 아닙니다. 식품 알레르기·질환 관련 제한은 반드시 별도로 확인하고 검토·수정한 뒤 저장하세요.');
  lines.push('※ 표는 요일별 아침·점심·저녁을 구분한 편집용 식단안입니다. 식품별 열량은 등록된 식품 데이터 기준의 추정치입니다.');
  const output=lines.join('\\n');
  const tableHost=$(kind==='simple'?'memberSimpleDietTable':'memberTailoredDietTable');
